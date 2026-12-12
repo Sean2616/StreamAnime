@@ -294,6 +294,9 @@ function validateCatalog(input) {
         src: str(ep.src, 5000).trim(),
         srcDrive: str(ep.srcDrive, 5000).trim(),
         srcMega: str(ep.srcMega, 5000).trim(),
+        // Thumbnail per episode: URL gambar, atau data URI hasil upload
+        // yang sudah dikompres di admin (dibatasi agar katalog tetap < 8 MB).
+        thumb: str(ep.thumb, 200000).trim(),
         servers,
       });
     }
