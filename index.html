@@ -2385,13 +2385,14 @@ function renderEpisodeItemsHtml(a, eps, activeEpNum) {
   }
   return '<ul class="nf-ep-list">' + eps.map((ep) => {
     const srvs = epSources(ep);
+    const thumb = ep.thumb || a.poster;
     const isPlaying = activeEpNum != null && ep.n === activeEpNum;
     return (
       '<li>' +
         '<button type="button" class="nf-ep-item' + (isPlaying ? ' playing' : '') + '" data-watch="' + esc(a.slug) + '/' + ep.n + '">' +
           '<span class="ep-num">' + ep.n + '</span>' +
           '<span class="ep-thumb">' +
-            (a.poster ? '<img src="' + esc(a.poster) + '" alt="" loading="lazy" />' : '') +
+            (thumb ? '<img src="' + esc(thumb) + '" alt="" loading="lazy" />' : '') +
             '<span class="ep-thumb-play"><span>' + (isPlaying ? '❚❚' : '▶') + '</span></span>' +
           '</span>' +
           '<span class="ep-main">' +
@@ -3404,6 +3405,7 @@ function normalizeTitle(a) {
     if (typeof ep.src !== "string") ep.src = "";
     if (typeof ep.srcDrive !== "string") ep.srcDrive = "";
     if (typeof ep.srcMega !== "string") ep.srcMega = "";
+    if (typeof ep.thumb !== "string") ep.thumb = "";
     if (!Array.isArray(ep.servers)) ep.servers = [];
     ep.servers = ep.servers
       .filter((s) => s && typeof s === "object" && typeof s.url === "string" && s.url.trim())
