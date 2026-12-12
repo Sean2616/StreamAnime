@@ -50,9 +50,13 @@
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
   @media(max-width:640px){.grid2{grid-template-columns:1fr}}
   .poster-preview{max-width:180px;border:1px solid var(--line);border-radius:6px;display:block;margin-top:8px}
+  .ep-thumb-cell{min-width:200px}
+  .ep-thumb-cell input[type=file]{margin-top:6px;font-size:12px}
+  .ep-thumb-preview{max-width:96px;border:1px solid var(--line);border-radius:6px;display:block;margin-top:8px}
+  .ep-thumb-clear{margin-top:6px;padding:5px 9px;min-height:30px;font-size:12px}
   .note{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.5}
   .table-scroll{width:100%;overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:6px}
-  table{width:100%;min-width:860px;border-collapse:collapse}
+  table{width:100%;min-width:1120px;border-collapse:collapse}
   th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px;font-size:13px;vertical-align:top}
   th:last-child,td:last-child{border-right:none}
   tbody tr:last-child td{border-bottom:none}
@@ -143,10 +147,10 @@
         <textarea id="f-synopsis" placeholder="Sinopsis singkat anime"></textarea>
 
         <h3 style="margin:22px 0 4px">Episode</h3>
-        <p class="note">Panel ini mengelola <b>link</b> video saja — file videonya sendiri tidak di-upload ke sini. <b>Google Drive sekarang untuk Player Pratinjau + Download</b>: tempel link berbagi Drive ke kolom <b>Link Google Drive (Player &amp; Download)</b> dan atur berbaginya menjadi <b>"Siapa saja yang memiliki link"</b> (Anyone with the link) — link itu tampil sebagai server streaming <b>Google Drive</b> (player pratinjau resmi Google) di halaman nonton <b>dan</b> menjadi tombol <b>Download</b>, dan Download memang <b>hanya</b> dari Drive (MEGA / MP4 / server lain tidak menyediakan unduhan). Untuk <b>streaming</b>, pakai kolom <b>Link MEGA</b>, <b>Link Lainnya</b> (MP4, .m3u8 (HLS), YouTube, Vimeo, atau <b>link embed</b> dari host streaming seperti <b>VidHide</b>, Filemoon, Filedon, File.Kiwi, VOE, Streamtape, Doodstream, MixDrop, dan Archive.org), atau kolom <b>Server Tambahan</b> (klik <b>+ Tambah Server</b>, beri <b>nama bebas</b> dan tempel linknya). Link Drive yang ditempel ke Link Lainnya / Server Tambahan juga <b>tidak</b> akan tampil sebagai server streaming. Bila sebuah episode punya lebih dari satu server streaming terisi, pengunjung bisa <b>memilih server</b> di halaman nonton. Kosongkan kolom yang tidak dipakai.</p>
+        <p class="note">Panel ini mengelola <b>link</b> video saja — file videonya sendiri tidak di-upload ke sini. <b>Google Drive sekarang untuk Player Pratinjau + Download</b>: tempel link berbagi Drive ke kolom <b>Link Google Drive (Player &amp; Download)</b> dan atur berbaginya menjadi <b>"Siapa saja yang memiliki link"</b> (Anyone with the link) — link itu tampil sebagai server streaming <b>Google Drive</b> (player pratinjau resmi Google) di halaman nonton <b>dan</b> menjadi tombol <b>Download</b>, dan Download memang <b>hanya</b> dari Drive (MEGA / MP4 / server lain tidak menyediakan unduhan). Untuk <b>streaming</b>, pakai kolom <b>Link MEGA</b>, <b>Link Lainnya</b> (MP4, .m3u8 (HLS), YouTube, Vimeo, atau <b>link embed</b> dari host streaming seperti <b>VidHide</b>, Filemoon, Filedon, File.Kiwi, VOE, Streamtape, Doodstream, MixDrop, dan Archive.org), atau kolom <b>Server Tambahan</b> (klik <b>+ Tambah Server</b>, beri <b>nama bebas</b> dan tempel linknya). Link Drive yang ditempel ke Link Lainnya / Server Tambahan juga <b>tidak</b> akan tampil sebagai server streaming. Bila sebuah episode punya lebih dari satu server streaming terisi, pengunjung bisa <b>memilih server</b> di halaman nonton. Kosongkan kolom yang tidak dipakai. Thumbnail tiap episode diisi lewat kolom Thumbnail — tempel URL gambar atau pilih file gambar (dikompres otomatis sebelum disimpan); kosongkan untuk memakai poster anime.</p>
         <div class="table-scroll">
         <table>
-          <thead><tr><th style="width:64px">Nomor</th><th>Judul Episode</th><th style="width:140px">Tanggal</th><th>Link Google Drive (Player &amp; Download)</th><th>Link MEGA</th><th>Link Lainnya (MP4 / .m3u8 / YouTube / Embed)</th><th>Server Tambahan (nama bebas)</th><th style="width:70px">Aksi</th></tr></thead>
+          <thead><tr><th style="width:64px">Nomor</th><th>Judul Episode</th><th style="width:140px">Tanggal</th><th>Thumbnail</th><th>Link Google Drive (Player &amp; Download)</th><th>Link MEGA</th><th>Link Lainnya (MP4 / .m3u8 / YouTube / Embed)</th><th>Server Tambahan (nama bebas)</th><th style="width:70px">Aksi</th></tr></thead>
           <tbody id="ep-body"></tbody>
         </table>
         </div>
@@ -338,16 +342,57 @@ function renderListKeepingForm(){
   updateStats();
 }
 
+/* ---------------- thumbnail episode: kompres file upload ---------------- */
+/* File gambar diubah menjadi data URI JPEG yang dikompres di browser, agar
+   tersimpan di kolom thumb yang sama dengan URL (tanpa endpoint upload baru)
+   dan katalog tetap di bawah batas body 8 MB di server. */
+function compressThumbFile(file, done){
+  var reader=new FileReader();
+  reader.onerror=function(){ done("Gagal membaca file gambar."); };
+  reader.onload=function(){
+    var img=new Image();
+    img.onerror=function(){ done("File gambar tidak bisa dibaca."); };
+    img.onload=function(){
+      var attempts=[[640,0.72],[480,0.6],[320,0.55]];
+      var dataUrl="";
+      for(var k=0;k<attempts.length;k++){
+        var maxDim=attempts[k][0], quality=attempts[k][1];
+        var scale=Math.min(1, maxDim/Math.max(img.width, img.height));
+        var cv=document.createElement("canvas");
+        cv.width=Math.max(1, Math.round(img.width*scale));
+        cv.height=Math.max(1, Math.round(img.height*scale));
+        var ctx=cv.getContext("2d");
+        ctx.fillStyle="#000"; ctx.fillRect(0,0,cv.width,cv.height);
+        ctx.drawImage(img,0,0,cv.width,cv.height);
+        dataUrl=cv.toDataURL("image/jpeg", quality);
+        if(dataUrl.length<=180000) break;
+      }
+      if(dataUrl.length>180000){ done("Gambar thumbnail masih terlalu besar setelah dikompres. Coba gambar yang lebih kecil."); return; }
+      done(null, dataUrl);
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 /* ---------------- episode ---------------- */
 function renderEpisodes(){
   var a=current(); var tb=$("#ep-body"); tb.innerHTML="";
   if(!a) return;
   (a.episodes||[]).forEach(function(ep, i){
+    var thumbVal=ep.thumb||"";
+    var thumbIsData=thumbVal.indexOf("data:")===0;
+    var thumbUrl=thumbIsData?"":thumbVal;
     var tr=document.createElement("tr");
     tr.innerHTML=
       '<td><input type="number" min="1" step="1" class="ep-n" value="'+esc(ep.n)+'"></td>'+
       '<td><input type="text" class="ep-title" value="'+esc(ep.title||"")+'" placeholder="Judul episode"></td>'+
       '<td><input type="date" class="ep-date" value="'+esc(ep.date||"")+'"></td>'+
+      '<td class="ep-thumb-cell">'+
+        '<input type="text" class="ep-thumb-url" value="'+esc(thumbUrl)+'" placeholder="URL gambar thumbnail, atau kosong">'+
+        '<input type="file" class="ep-thumb-file" accept="image/*">'+
+        '<img class="ep-thumb-preview hidden" alt="Pratinjau thumbnail">'+
+        '<button type="button" class="ep-thumb-clear">Hapus thumbnail</button></td>'+
       '<td><input type="text" class="ep-src-drive" value="'+esc(ep.srcDrive||"")+'" placeholder="Link Drive (player pratinjau + download), atau kosong"></td>'+
       '<td><input type="text" class="ep-src-mega" value="'+esc(ep.srcMega||"")+'" placeholder="Link file MEGA (dengan #key), atau kosong"></td>'+
       '<td><input type="text" class="ep-src" value="'+esc(ep.src||"")+'" placeholder="MP4 / .m3u8 / YouTube / link embed VidHide dll, atau kosong"></td>'+
@@ -357,6 +402,36 @@ function renderEpisodes(){
         }).join("")+
         '<button type="button" class="ep-srv-add">+ Tambah Server</button></div></td>'+
       '<td><button type="button" class="danger ep-del">Hapus</button></td>';
+    /* Thumbnail: data URI (hasil upload) disimpan di dataset baris, bukan di
+       kolom URL — supaya data URI yang panjang tidak memenuhi input teks.
+       URL disimpan di kolom .ep-thumb-url seperti biasa. */
+    var thumbPreview=tr.querySelector(".ep-thumb-preview");
+    tr.dataset.thumbData=thumbIsData?thumbVal:"";
+    if(thumbVal){ thumbPreview.src=thumbVal; thumbPreview.classList.remove("hidden"); }
+    tr.querySelector(".ep-thumb-url").addEventListener("input", function(){
+      var v=this.value.trim();
+      if(v){ tr.dataset.thumbData=""; thumbPreview.src=v; thumbPreview.classList.remove("hidden"); }
+      else if(!tr.dataset.thumbData){ thumbPreview.removeAttribute("src"); thumbPreview.classList.add("hidden"); }
+    });
+    tr.querySelector(".ep-thumb-file").addEventListener("change", function(ev){
+      var file=ev.target.files&&ev.target.files[0];
+      if(!file) return;
+      if(file.type.indexOf("image/")!==0){ showMsg("File thumbnail harus berupa gambar.","err"); ev.target.value=""; return; }
+      compressThumbFile(file, function(err, dataUrl){
+        if(err){ showMsg(err,"err"); ev.target.value=""; return; }
+        tr.dataset.thumbData=dataUrl;
+        tr.querySelector(".ep-thumb-url").value="";
+        thumbPreview.src=dataUrl; thumbPreview.classList.remove("hidden");
+        collectForm(); setDirty(true);
+      });
+    });
+    tr.querySelector(".ep-thumb-clear").addEventListener("click", function(){
+      tr.dataset.thumbData="";
+      tr.querySelector(".ep-thumb-url").value="";
+      tr.querySelector(".ep-thumb-file").value="";
+      thumbPreview.removeAttribute("src"); thumbPreview.classList.add("hidden");
+      collectForm(); setDirty(true);
+    });
     tr.querySelector(".ep-del").addEventListener("click", function(){
       collectForm();
       var aa=current(); aa.episodes.splice(i,1);
@@ -395,6 +470,7 @@ function collectEpisodes(){
       srcDrive: tr.querySelector(".ep-src-drive").value.trim(),
       srcMega: tr.querySelector(".ep-src-mega").value.trim(),
       src: tr.querySelector(".ep-src").value.trim(),
+      thumb: tr.dataset.thumbData || tr.querySelector(".ep-thumb-url").value.trim(),
       servers: Array.prototype.map.call(tr.querySelectorAll(".srv-row"), function(r){
         return { name: r.querySelector(".ep-srv-name").value.trim(), url: r.querySelector(".ep-srv-url").value.trim() };
       }).filter(function(s){ return s.url; })
@@ -407,7 +483,7 @@ $("#btn-add-ep").addEventListener("click", function(){
   collectForm();
   var next=1;
   (a.episodes||[]).forEach(function(ep){ if(ep.n>=next) next=ep.n+1; });
-  a.episodes.push({n:next,title:"",date:todayStr(),src:"",srcDrive:"",srcMega:"",servers:[]});
+  a.episodes.push({n:next,title:"",date:todayStr(),src:"",srcDrive:"",srcMega:"",thumb:"",servers:[]});
   setDirty(true); renderEpisodes(); renderListKeepingForm();
 });
 
