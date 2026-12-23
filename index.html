@@ -3561,8 +3561,15 @@ function loadSource(url, forceVideo, opts) {
     return;
   }
   if (!forceVideo && isEmbedUrl(clean)) {
+    const embedStart = Date.now();
+    const basePos = (() => { const h = getHistory().find((x) => x && currentWatch && x.slug === currentWatch.slug && x.ep === currentWatch.ep); return (h && h.pos) || 0; })();
+    if (window.__embedHistTimer) clearInterval(window.__embedHistTimer);
+    window.__embedHistTimer = setInterval(() => {
+      if (!document.querySelector("#embed-frame")) { clearInterval(window.__embedHistTimer); return; }
+      updateHistoryProgress(basePos + (Date.now() - embedStart) / 1000, 0, "");
+    }, 5000);
     stage.innerHTML =
-       '<iframe id="embed-frame" src="' + esc(embedUrl(clean)) + '" sandbox="allow-scripts allow-same-origin allow-presentation" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" title="Video player"></iframe>' +
+       '<iframe id="embed-frame" src="' + esc(embedUrl(clean)) + '" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" title="Video player"></iframe>' +
       (needsSmartScale ? '<button type="button" class="drive-fs-hit" id="drive-fs-hit" aria-label="Layar penuh" hidden></button>' : '');
     if (needsSmartScale && stage) {
       const frame = $("#embed-frame", stage);
