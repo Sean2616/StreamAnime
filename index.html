@@ -2027,6 +2027,21 @@ body{background:#0b0b0f;font-family:var(--sans)}
   .nf-card-thumb{width:138px;height:206px}
   .bb-desc{display:-webkit-box;-webkit-line-clamp:2;font-size:13.5px;line-height:1.45;color:#e6e6e6;margin:10px 0 0}
 }
+
+/* Desktop ukuran web lama */
+@media(min-width:861px){
+  .nf-card{flex:0 0 clamp(175px,14.5vw,212px)}
+  .nf-card-thumb{width:100%;height:auto;aspect-ratio:2/3}
+  .poster-caption-title{font-size:16px}
+  .poster-caption.big .poster-caption-title{font-size:17px}
+  .nf-card-sub{font-size:13.5px}
+  .row-head h2{font-size:24px}
+  .top10-card{height:292px}
+  .top10-num{font-size:190px;margin-right:-22px}
+  .top10-poster{width:182px;height:273px}
+  .ep-card{flex:0 0 clamp(290px,24vw,340px)}
+  .poster-grid .nf-card{flex:none}
+}
 </style>
 </head>
 <body>
