@@ -145,8 +145,12 @@
         <img id="poster-preview" class="poster-preview hidden" alt="Pratinjau poster">
         <label for="f-billboard">Sampul Billboard (URL gambar)</label>
         <input type="text" id="f-billboard" placeholder="https://.../billboard.jpg">
-        <p class="note" id="billboard-note">Untuk Billboard aplikasi &amp; hero beranda. Disarankan portrait 1200×1600 (3:4), karakter di atas/tengah, bagian bawah gelap untuk judul dan tombol. Kosongkan untuk memakai poster.</p>
+        <p class="note" id="billboard-note">Untuk Billboard aplikasi (portrait). Disarankan portrait 1200×1600 (3:4), karakter di atas/tengah, bagian bawah gelap untuk judul dan tombol. Kosongkan untuk memakai poster.</p>
         <img id="billboard-preview" class="poster-preview hidden" alt="Pratinjau sampul Billboard">
+        <label for="f-billboard-web">Sampul Billboard Website (URL gambar landscape)</label>
+        <input type="text" id="f-billboard-web" placeholder="https://.../billboard-web.jpg">
+        <p class="note">Khusus hero website. Disarankan landscape 1920×1080 (16:9), karakter di kanan/tengah, sisi kiri &amp; bawah lebih gelap untuk judul dan tombol. Kosongkan untuk memakai sampul Billboard aplikasi.</p>
+        <img id="billboard-web-preview" class="poster-preview hidden" alt="Pratinjau sampul Billboard Website">
         <label for="f-synopsis">Sinopsis</label>
         <textarea id="f-synopsis" placeholder="Sinopsis singkat anime"></textarea>
 
@@ -266,7 +270,7 @@ function renderList(){
 $("#search").addEventListener("input", renderList);
 $("#btn-add").addEventListener("click", function(){
   collectForm();
-  var a={slug:"",title:"",alt:"",genre:[],year:new Date().getFullYear(),rating:0,status:"Ongoing",studio:"",updated:todayStr(),poster:"",billboard:"",synopsis:"",episodes:[]};
+  var a={slug:"",title:"",alt:"",genre:[],year:new Date().getFullYear(),rating:0,status:"Ongoing",studio:"",updated:todayStr(),poster:"",billboard:"",billboardWeb:"",synopsis:"",episodes:[]};
   catalog.push(a);
   selected=catalog.length-1;
   isNewDraft=true;
@@ -306,6 +310,10 @@ function renderForm(){
   $("#f-billboard").value=billboard;
   var bimg=$("#billboard-preview");
   if(billboard){ bimg.src=billboard; bimg.classList.remove("hidden"); } else { bimg.removeAttribute("src"); bimg.classList.add("hidden"); }
+  var billboardWeb=a.billboardWeb||"";
+  $("#f-billboard-web").value=billboardWeb;
+  var wimg=$("#billboard-web-preview");
+  if(billboardWeb){ wimg.src=billboardWeb; wimg.classList.remove("hidden"); } else { wimg.removeAttribute("src"); wimg.classList.add("hidden"); }
   renderEpisodes();
 }
 function collectForm(){
@@ -325,10 +333,11 @@ function collectForm(){
   else if(oldPoster.indexOf("data:")===0){ a.poster=oldPoster; } // kosong = tetap pakai poster tertanam
   else { a.poster=""; }
   a.billboard=$("#f-billboard").value.trim();
+  a.billboardWeb=$("#f-billboard-web").value.trim();
   a.synopsis=$("#f-synopsis").value;
   a.episodes=collectEpisodes();
 }
-["f-title","f-slug","f-alt","f-year","f-rating","f-status","f-updated","f-studio","f-genre","f-poster","f-billboard","f-synopsis"].forEach(function(id){
+["f-title","f-slug","f-alt","f-year","f-rating","f-status","f-updated","f-studio","f-genre","f-poster","f-billboard","f-billboard-web","f-synopsis"].forEach(function(id){
   document.getElementById(id).addEventListener("input", function(){
     var a=current(); if(!a) return;
     if(id==="f-title" && isNewDraft){ $("#f-slug").value=slugify($("#f-title").value); }
@@ -336,6 +345,10 @@ function collectForm(){
     if(id==="f-billboard"){
       var bv=$("#f-billboard").value.trim(), bimg=$("#billboard-preview");
       if(bv){ bimg.src=bv; bimg.classList.remove("hidden"); } else { bimg.removeAttribute("src"); bimg.classList.add("hidden"); }
+    }
+    if(id==="f-billboard-web"){
+      var wv=$("#f-billboard-web").value.trim(), wimg=$("#billboard-web-preview");
+      if(wv){ wimg.src=wv; wimg.classList.remove("hidden"); } else { wimg.removeAttribute("src"); wimg.classList.add("hidden"); }
     }
     if(id==="f-title" || id==="f-slug") renderListKeepingForm();
   });

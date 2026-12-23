@@ -2356,6 +2356,12 @@ body{background:#0b0b0f;font-family:var(--sans)}
   .bb-bg{background-size:contain;background-position:center top}
   .bb-vignette{background:linear-gradient(180deg,rgba(11,11,15,.5),transparent 28%,transparent 52%,rgba(11,11,15,.94) 82%)}
 }
+
+/* Billboard Website landscape */
+.billboard.has-web-art{min-height:min(82vh,680px)}
+.billboard.has-web-art .bb-bg{background-size:cover;background-position:center 30%}
+.billboard.has-web-art .bb-vignette{background:linear-gradient(90deg,rgba(11,11,15,.92) 0%,rgba(11,11,15,.6) 42%,rgba(11,11,15,.06) 72%),linear-gradient(180deg,rgba(11,11,15,.5),transparent 32%,transparent 60%,rgba(11,11,15,.96))}
+@media(max-width:860px){.billboard.has-web-art{height:64svh}.billboard.has-web-art .bb-bg{background-position:center 25%}}
 </style>
 </head>
 <body>
@@ -2690,7 +2696,8 @@ function renderBillboard() {
   }
   stage.hidden = false;
   const a = heroItems[heroIdx] || heroItems[0];
-  $("#bb-bg").style.backgroundImage = cssUrl(a.billboard || a.poster);
+  $("#bb-bg").style.backgroundImage = cssUrl(a.billboardWeb || a.billboard || a.poster);
+  $("#billboard").classList.toggle("has-web-art", !!a.billboardWeb);
 
   const hist = getHistory().find((h) => h.slug === a.slug);
   const startEp = hist ? hist.ep : (a.episodes[0] ? a.episodes[0].n : 1);
@@ -3035,7 +3042,7 @@ function renderDetail(slug) {
 
   view.innerHTML =
     '<section class="detail-hero">' +
-       '<div class="detail-bg" style="background-image:' + cssUrl(a.billboard || a.poster) + '"></div>' +
+       '<div class="detail-bg" style="background-image:' + cssUrl(a.billboardWeb || a.billboard || a.poster) + '"></div>' +
       '<div class="detail-vignette"></div>' +
       '<div class="detail-inner">' +
         '<a href="#/" class="back-pill">← Kembali ke Beranda</a>' +

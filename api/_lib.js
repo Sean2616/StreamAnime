@@ -263,6 +263,7 @@ function validateCatalog(input) {
     if (poster.length > 900000) return { error: title + ": poster terlalu besar." };
     // Sampul Billboard (portrait 1200x1600) untuk aplikasi & hero beranda.
     const billboard = str(a.billboard, 5000).trim();
+    const billboardWeb = str(a.billboardWeb, 5000).trim();
     let episodesIn = [];
     if (a.episodes != null) {
       if (!Array.isArray(a.episodes)) return { error: title + ": episodes harus berupa array." };
@@ -315,6 +316,7 @@ function validateCatalog(input) {
       updated,
       poster,
       billboard,
+      billboardWeb,
       synopsis: str(a.synopsis, 5000),
       episodes,
     });
