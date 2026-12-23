@@ -2346,6 +2346,16 @@ body{background:#0b0b0f;font-family:var(--sans)}
   .bb-desc{margin-left:0;margin-right:0;-webkit-line-clamp:2}
   .bb-dots{left:16px;transform:none}
 }
+
+/* Billboard gambar full utuh */
+.billboard{background:#0b0b0f;min-height:min(92vh,780px)}
+.bb-bg{background-size:contain;background-repeat:no-repeat;background-position:right center}
+.bb-vignette{background:linear-gradient(90deg,#0b0b0f 0%,rgba(11,11,15,.88) 34%,rgba(11,11,15,.25) 58%,transparent 75%),linear-gradient(180deg,rgba(11,11,15,.45),transparent 30%,transparent 70%,rgba(11,11,15,.9))}
+@media(max-width:860px){
+  .billboard{height:88svh}
+  .bb-bg{background-size:contain;background-position:center top}
+  .bb-vignette{background:linear-gradient(180deg,rgba(11,11,15,.5),transparent 28%,transparent 52%,rgba(11,11,15,.94) 82%)}
+}
 </style>
 </head>
 <body>
