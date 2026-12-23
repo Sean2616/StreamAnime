@@ -17,23 +17,10 @@ function b64d(s) {
 async function getDownload(fileId) {
   const hit = dlCache.get(fileId);
   if (hit && Date.now() - hit.ts < 5 * 60 * 1000) return hit;
-  let res;
-  try {
-    res = await fetch("https://g.api.mega.co.nz/cs?id=0&n=sukaindo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify([{ a: "g", g: 1, p: fileId }]),
-    });
-  } catch (e1) {
-    res = await fetch("https://api.mega.co.nz/cs?id=0&n=sukaindo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify([{ a: "g", g: 1, p: fileId }]),
-    });
-  }
+  const res = await fetch("/api/mega?id=" + encodeURIComponent(fileId));
   const data = (await res.json())[0];
-  if (!data || !data.g) throw new Error("MEGA file not found");
-  const entry = { url: data.g.replace(/^http:/, "https:"), size: data.s, ts: Date.now() };
+  if (!data || !data.url) throw new Error("MEGA file not found");
+  const entry = { url: data.url.replace(/^http:/, "https:"), size: data.size, ts: Date.now() };
   dlCache.set(fileId, entry);
   return entry;
 }
