@@ -2398,6 +2398,19 @@ html,body{overflow-x:clip}
   .ep-card:hover{box-shadow:0 14px 34px rgba(0,0,0,.55)}
 }
 #hover-preview{border-color:rgba(255,255,255,.14)}
+
+/* Mobile Billboard portrait full */
+@media(max-width:860px){
+  .billboard{height:540px;min-height:540px;padding:calc(var(--nav-h) + 12px) 16px 42px;align-items:flex-end}
+  .billboard .bb-bg{background-size:cover;background-position:center 18%;filter:none;transform:none;inset:0}
+  .billboard .bb-vignette{background:linear-gradient(180deg,rgba(11,11,15,.5),transparent 30%,transparent 52%,rgba(11,11,15,.96))}
+  .billboard .bb-art-wrap{display:none!important}
+  .billboard .bb-inner{text-align:left;gap:0}
+  .billboard .bb-tag,.billboard .bb-meta,.billboard .bb-genres,.billboard .bb-actions{justify-content:flex-start}
+  .billboard .bb-title{margin-left:0;margin-right:0}
+  .billboard .bb-desc{margin-left:0;margin-right:0}
+  .billboard .bb-dots{left:16px;transform:none}
+}
 </style>
 </head>
 <body>
