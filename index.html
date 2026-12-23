@@ -2042,6 +2042,15 @@ body{background:#0b0b0f;font-family:var(--sans)}
   .ep-card{flex:0 0 clamp(290px,24vw,340px)}
   .poster-grid .nf-card{flex:none}
 }
+
+/* Geser baris desktop */
+@media(min-width:861px){
+  .row-arrow{display:flex!important;opacity:0;transition:opacity .2s}
+  .row-viewport:hover .row-arrow{opacity:1}
+  .row-track{cursor:grab;scrollbar-width:thin}
+  .row-track.dragging{cursor:grabbing;scroll-behavior:auto}
+  .row-track.dragging *{pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -2160,7 +2169,30 @@ body{background:#0b0b0f;font-family:var(--sans)}
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js">
+document.addEventListener("pointerdown", (e) => {
+  const track = e.target.closest(".row-track");
+  if (!track || e.pointerType !== "mouse") return;
+  const startX = e.clientX, startScroll = track.scrollLeft;
+  let moved = false;
+  const move = (ev) => {
+    const dx = ev.clientX - startX;
+    if (Math.abs(dx) > 6) { moved = true; track.classList.add("dragging"); }
+    if (moved) track.scrollLeft = startScroll - dx;
+  };
+  const up = () => {
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerup", up);
+    setTimeout(() => track.classList.remove("dragging"), 50);
+    if (moved) {
+      const block = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+      document.addEventListener("click", block, { capture: true, once: true });
+    }
+  };
+  document.addEventListener("pointermove", move);
+  document.addEventListener("pointerup", up);
+});
+</script>
 <script>
 "use strict";
 
