@@ -2672,8 +2672,9 @@ function renderBillboard() {
   }
   stage.hidden = false;
   const a = heroItems[heroIdx] || heroItems[0];
-  $("#bb-bg").style.backgroundImage = cssUrl(a.billboardWeb || a.billboard || a.poster);
-  $("#billboard").classList.toggle("has-web-art", !!a.billboardWeb);
+  const useWebArt = !!a.billboardWeb && window.matchMedia("(min-width: 861px)").matches;
+  $("#bb-bg").style.backgroundImage = cssUrl(useWebArt ? a.billboardWeb : (a.billboard || a.poster));
+  $("#billboard").classList.toggle("has-web-art", useWebArt);
 
   const hist = getHistory().find((h) => h.slug === a.slug);
   const startEp = hist ? hist.ep : (a.episodes[0] ? a.episodes[0].n : 1);
@@ -2711,6 +2712,7 @@ function renderBillboard() {
   ).join("");
 }
 
+window.matchMedia("(min-width: 861px)").addEventListener("change", () => { if (heroItems.length) renderBillboard(); });
 function startHeroRotation() {
   stopHeroRotation();
   if (heroItems.length <= 1) return;
