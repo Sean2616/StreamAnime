@@ -2857,6 +2857,11 @@ function renderBillboard() {
 }
 
 window.matchMedia("(min-width: 861px)").addEventListener("change", () => { if (heroItems.length) renderBillboard(); });
+/* Billboard touch swipe */
+(function(){var sx=0,sy=0;var st=document.getElementById("billboard");if(!st)return;
+st.addEventListener("touchstart",function(e){sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY;},{passive:true});
+st.addEventListener("touchend",function(e){if(heroItems.length<=1)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy))return;heroIdx=(heroIdx+(dx<0?1:-1)+heroItems.length)%heroItems.length;renderBillboard();startHeroRotation();},{passive:true});
+})();
 function startHeroRotation() {
   stopHeroRotation();
   if (heroItems.length <= 1) return;
@@ -3118,7 +3123,7 @@ function renderEpisodeItemsHtml(a, eps, activeEpNum) {
           '</span>' +
           '<span class="ep-main">' +
             '<div class="ep-main-title">Episode ' + ep.n + (ep.title ? ' — ' + esc(ep.title) : '') + (isPlaying ? ' · Sedang Diputar' : '') + '</div>' +
-            '<div class="ep-main-sub"><span>Rilis ' + fmtDate(ep.date) + '</span><span>·</span><span style="font-family:var(--mono);font-size:11.5px">' + esc(fileName(a, ep)) + '</span></div>' +
+            '<div class="ep-main-sub"><span>Rilis ' + fmtDate(ep.date) + '</span></div>' +
           '</span>' +
           (srvs.length
             ? '<span class="ep-srv-tags">' + srvs.map((s) => '<span class="ep-srv-pill">' + esc(s.label) + '</span>').join("") + '</span>'
