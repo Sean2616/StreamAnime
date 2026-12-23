@@ -2566,6 +2566,27 @@ function recordHistory(slug, epNum) {
   list.unshift({ slug, ep: epNum, ts: Date.now() });
   try { localStorage.setItem(LS_HISTORY, JSON.stringify(list.slice(0, 24))); } catch (e) {}
 }
+let currentWatch = null;
+function updateHistoryProgress(pos, dur, frame) {
+  if (!currentWatch || !pos || pos < 3) return;
+  const list = getHistory();
+  const item = list.find((x) => x && x.slug === currentWatch.slug);
+  if (!item || item.ep !== currentWatch.ep) return;
+  item.pos = Math.floor(pos);
+  if (dur && Number.isFinite(dur)) item.dur = Math.floor(dur);
+  if (frame) item.frame = frame;
+  item.ts = Date.now();
+  try { localStorage.setItem(LS_HISTORY, JSON.stringify(list.slice(0, 24))); } catch (e) {}
+}
+function captureSceneFrame(v) {
+  try {
+    if (!v.videoWidth || !v.videoHeight) return "";
+    const c = document.createElement("canvas");
+    c.width = 480; c.height = Math.round(480 * v.videoHeight / v.videoWidth);
+    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.72);
+  } catch (e) { return ""; }
+}
 function removeHistory(slug) {
   const list = getHistory().filter((x) => x && x.slug !== slug);
   try { localStorage.setItem(LS_HISTORY, JSON.stringify(list)); } catch (e) {}
@@ -2766,19 +2787,19 @@ function renderNetflixHome() {
   if (historyItems.length) {
     const cwHtml = historyItems.map(({ h, a }) => {
       const epObj = a.episodes.find((e) => e.n === h.ep) || a.episodes[0];
-      const pct = Math.min(95, Math.max(12, Math.round((epObj.n / Math.max(1, a.episodes.length)) * 100)));
+      const pct = h.dur ? Math.min(100, Math.max(2, Math.round((h.pos / h.dur) * 100))) : Math.min(95, Math.max(12, Math.round((epObj.n / Math.max(1, a.episodes.length)) * 100)));
       return (
         '<div class="ep-card" data-watch="' + esc(a.slug) + '/' + epObj.n + '" role="button" tabindex="0">' +
           '<button type="button" class="cw-remove" data-rm-cw="' + esc(a.slug) + '" title="Hapus dari Lanjutkan Menonton" aria-label="Hapus">✕</button>' +
           '<div class="ep-card-visual">' +
             '<div class="ep-card-bg" style="background-image:' + cssUrl(a.poster) + '"></div>' +
-            ((epObj.thumb || a.poster) ? '<img class="ep-card-poster" src="' + esc(epObj.thumb || a.poster) + '" alt="' + esc(a.title) + '" loading="lazy" />' : '') +
+            ((h.frame || epObj.thumb || a.poster) ? '<img class="ep-card-poster" src="' + esc(h.frame || epObj.thumb || a.poster) + '" alt="' + esc(a.title) + '" loading="lazy" />' : '') +
             '<span class="ep-badge">▶ Lanjut Ep ' + epObj.n + '</span>' +
           '</div>' +
           '<div class="ep-progress"><span style="width:' + pct + '%"></span></div>' +
           '<div class="ep-card-info">' +
             '<div class="ep-card-anime">' + esc(a.title) + '</div>' +
-            '<div class="ep-card-sub">Ep ' + epObj.n + ' dari ' + a.episodes.length + (epObj.title ? ' · ' + esc(epObj.title) : '') + '</div>' +
+            '<div class="ep-card-sub">Ep ' + epObj.n + ' dari ' + a.episodes.length + (h.pos ? ' · berhenti di ' + fmtClock(h.pos) : '') + (epObj.title ? ' · ' + esc(epObj.title) : '') + '</div>' +
           '</div>' +
         '</div>'
       );
@@ -3401,7 +3422,17 @@ function mountNetflixVideoPlayer(stage, opts) {
   v.addEventListener("waiting", () => { spin.hidden = false; });
   v.addEventListener("play", syncPlayIcons);
   v.addEventListener("pause", syncPlayIcons);
-  v.addEventListener("timeupdate", () => { if (!dragging) updateTimeline(); });
+  let lastSceneSave = 0;
+  v.addEventListener("timeupdate", () => {
+    if (!dragging) updateTimeline();
+    const now = Date.now();
+    if (now - lastSceneSave > 5000 && v.currentTime > 3) {
+      lastSceneSave = now;
+      updateHistoryProgress(v.currentTime, v.duration, captureSceneFrame(v));
+    }
+  });
+  v.addEventListener("pause", () => updateHistoryProgress(v.currentTime, v.duration, captureSceneFrame(v)));
+  v.addEventListener("ended", () => updateHistoryProgress(v.currentTime, v.duration, captureSceneFrame(v)));
   v.addEventListener("progress", updateTimeline);
   v.addEventListener("volumechange", () => {
     bmute.innerHTML = (v.muted || v.volume === 0) ? ICON_MUTE : ICON_VOL;
@@ -3710,6 +3741,7 @@ function renderWatch(slug, n) {
   if (!ep) { location.hash = "#/anime/" + slug; return; }
 
   recordHistory(a.slug, ep.n);
+  currentWatch = { slug: a.slug, ep: ep.n };
 
   const idx = a.episodes.indexOf(ep);
   const prev = a.episodes[idx - 1];
