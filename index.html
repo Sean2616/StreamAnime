@@ -2047,10 +2047,11 @@ body{background:#0b0b0f;font-family:var(--sans)}
 @media(min-width:861px){
   .row-arrow{display:flex!important;opacity:0;transition:opacity .2s}
   .row-viewport:hover .row-arrow{opacity:1}
-  .row-track{cursor:grab;scrollbar-width:thin}
+  .row-track{cursor:grab;scrollbar-width:none}
   .row-track.dragging{cursor:grabbing;scroll-behavior:auto}
   .row-track.dragging *{pointer-events:none}
 }
+.row-track::-webkit-scrollbar{display:none;width:0;height:0}
 </style>
 </head>
 <body>
