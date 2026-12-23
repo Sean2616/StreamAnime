@@ -2391,6 +2391,13 @@ html,body{overflow-x:clip}
 #hover-preview .hp-genre{margin-top:10px;color:#ff8a92;font-size:12px}
 
 #hover-preview .hp-art{width:calc(100% + 32px);margin:-14px -16px 12px;height:170px;object-fit:cover;object-position:center 25%;border-radius:14px 14px 0 0;display:block}
+
+/* No red outline on hover */
+@media (hover:hover) and (pointer:fine){
+  .nf-card:hover .nf-card-thumb,.top10-card:hover .top10-poster{box-shadow:0 18px 42px rgba(0,0,0,.65)}
+  .ep-card:hover{box-shadow:0 14px 34px rgba(0,0,0,.55)}
+}
+#hover-preview{border-color:rgba(255,255,255,.14)}
 </style>
 </head>
 <body>
@@ -4220,7 +4227,7 @@ loadServerCatalog(0);
       box.style.left = x + "px";
       box.style.top = y + "px";
       box.classList.add("show");
-    }, 2000);
+    }, 1000);
   });
   document.addEventListener("mouseout", (e) => {
     const card = e.target.closest("[data-open]");
