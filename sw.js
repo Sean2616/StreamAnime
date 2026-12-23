@@ -60,7 +60,7 @@ self.addEventListener("fetch", (event) => {
       end = Math.min(end, start + 8 * 1024 * 1024 - 1, size - 1);
       const alignedStart = Math.floor(start / 16) * 16;
       let res;
-      try { res = await fetch(dl, { headers: { Range: `bytes=${alignedStart}-${end}` } }); }
+      try { res = await fetch("/api/mega?id=" + encodeURIComponent(fileId) + "&start=" + alignedStart + "&end=" + end); }
       catch (e2) { dlCache.delete(fileId); throw new Error("download fetch: " + e2.message); }
       if (!res.ok && res.status !== 206) throw new Error("MEGA download failed " + res.status);
       const enc = new Uint8Array(await res.arrayBuffer());

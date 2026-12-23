@@ -1,5 +1,5 @@
-// Resolve a MEGA public file id to its temporary download URL + size.
-// The browser service worker then streams/decrypts ranges directly from MEGA.
+// Resolve a MEGA public file id, and proxy encrypted byte ranges.
+// The browser service worker decrypts ranges locally and feeds <video>.
 module.exports = async (req, res) => {
   const id = String((req.query && req.query.id) || "").trim();
   if (!/^[\w-]{6,20}$/.test(id)) {
@@ -15,6 +15,20 @@ module.exports = async (req, res) => {
     const data = (await r.json())[0];
     if (!data || !data.g) {
       res.status(404).json({ error: "not found" });
+      return;
+    }
+    const start = parseInt(req.query.start, 10);
+    const end = parseInt(req.query.end, 10);
+    if (Number.isFinite(start) && Number.isFinite(end) && end >= start && end - start < 16 * 1024 * 1024) {
+      const dl = await fetch(data.g, { headers: { Range: `bytes=${start}-${end}` } });
+      if (!dl.ok && dl.status !== 206) {
+        res.status(502).json({ error: "download failed" });
+        return;
+      }
+      const buf = Buffer.from(await dl.arrayBuffer());
+      res.setHeader("Content-Type", "application/octet-stream");
+      res.setHeader("Cache-Control", "no-store");
+      res.status(200).send(buf);
       return;
     }
     res.setHeader("Cache-Control", "no-store");
