@@ -1994,6 +1994,18 @@ body{background:#0b0b0f;font-family:var(--sans)}
   .nf-ep-item{grid-template-columns:160px 1fr;gap:12px}
   .ep-srv-tags{display:none}
 }
+
+/* APK v2 fixes */
+.row-arrow{display:none!important}
+.top10-num{margin-right:-16px}
+.ep-card-bg{display:none}
+.ep-card-poster{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none;object-fit:cover}
+@media(min-width:861px){
+  .billboard{max-width:980px;margin:0 auto;height:min(86vh,700px);min-height:620px}
+  .bb-bg{background-size:cover;background-position:center 12%}
+  .nf-card{flex-basis:132px}
+  .nf-card-thumb{width:132px;height:197px}
+}
 </style>
 </head>
 <body>
@@ -2384,7 +2396,7 @@ function renderNetflixHome() {
           '<button type="button" class="cw-remove" data-rm-cw="' + esc(a.slug) + '" title="Hapus dari Lanjutkan Menonton" aria-label="Hapus">✕</button>' +
           '<div class="ep-card-visual">' +
             '<div class="ep-card-bg" style="background-image:' + cssUrl(a.poster) + '"></div>' +
-            (a.poster ? '<img class="ep-card-poster" src="' + esc(a.poster) + '" alt="' + esc(a.title) + '" loading="lazy" />' : '') +
+            ((epObj.thumb || a.poster) ? '<img class="ep-card-poster" src="' + esc(epObj.thumb || a.poster) + '" alt="' + esc(a.title) + '" loading="lazy" />' : '') +
             '<span class="ep-badge">▶ Lanjut Ep ' + epObj.n + '</span>' +
           '</div>' +
           '<div class="ep-progress"><span style="width:' + pct + '%"></span></div>' +
