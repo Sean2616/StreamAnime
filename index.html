@@ -3564,12 +3564,19 @@ function loadSource(url, forceVideo, opts) {
   const driveMatch = clean.match(/(?:drive|docs)\.google\.com\/file\/d\/([\w-]+)/);
   if (!forceVideo && driveMatch && "serviceWorker" in navigator) {
     const streamUrl = "/drive-stream/" + driveMatch[1];
-    navigator.serviceWorker.ready.then(() => {
+    fetch("/api/drive?id=" + driveMatch[1]).then((r) => r.json()).then((meta) => {
+      if (!meta || !meta.size) throw new Error("quota");
+      return navigator.serviceWorker.ready;
+    }).then(() => {
       if (!navigator.serviceWorker.controller && !sessionStorage.getItem("swReloaded")) {
         sessionStorage.setItem("swReloaded", "1"); location.reload(); return;
       }
       loadSource(streamUrl, true, opts);
-    }).catch(() => loadSource(clean, false, opts));
+    }).catch(() => {
+      // Drive quota/limit: fall back to Drive preview embed
+      const stage = $("#stage");
+      if (stage) stage.innerHTML = '<iframe id="embed-frame" src="https://drive.google.com/file/d/' + driveMatch[1] + '/preview" allowfullscreen allow="autoplay; fullscreen" title="Video player"></iframe>';
+    });
     return;
   }
   const megaMatch = clean.match(/(?:mega\.nz|mega\.co\.nz)\/(?:file|embed)\/([\w-]+)#([\w-]+)/);
