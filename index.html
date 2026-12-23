@@ -2389,6 +2389,8 @@ html,body{overflow-x:clip}
 #hover-preview .hp-meta{color:#f5c518;font-size:12.5px;margin-bottom:8px}
 #hover-preview p{margin:0;color:#d8d8de;font-size:13.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 #hover-preview .hp-genre{margin-top:10px;color:#ff8a92;font-size:12px}
+
+#hover-preview .hp-art{width:calc(100% + 32px);margin:-14px -16px 12px;height:170px;object-fit:cover;object-position:center 25%;border-radius:14px 14px 0 0;display:block}
 </style>
 </head>
 <body>
@@ -4205,7 +4207,8 @@ loadServerCatalog(0);
       const a = bySlug(card.dataset.open);
       if (!a || current !== card) return;
       const syn = (a.synopsis || "").trim();
-      box.innerHTML = "<h4>" + esc(a.title) + "</h4>" +
+      const art = a.billboardWeb || a.billboard || a.poster;
+      box.innerHTML = (art ? '<img class="hp-art" src="' + esc(art) + '" alt="" />' : "") + "<h4>" + esc(a.title) + "</h4>" +
         '<div class="hp-meta">★ ' + a.rating.toFixed(2) + " · " + (a.year || "") + " · " + a.episodes.length + " Episode</div>" +
         "<p>" + esc(syn || "Sinopsis belum tersedia.") + "</p>" +
         ((a.genre && a.genre.length) ? '<div class="hp-genre">' + esc(a.genre.join(" · ")) + "</div>" : "");
@@ -4217,7 +4220,7 @@ loadServerCatalog(0);
       box.style.left = x + "px";
       box.style.top = y + "px";
       box.classList.add("show");
-    }, 3000);
+    }, 2000);
   });
   document.addEventListener("mouseout", (e) => {
     const card = e.target.closest("[data-open]");
