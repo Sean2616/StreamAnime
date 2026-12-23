@@ -2102,7 +2102,7 @@ function renderBillboard() {
   }
   stage.hidden = false;
   const a = heroItems[heroIdx] || heroItems[0];
-  $("#bb-bg").style.backgroundImage = cssUrl(a.poster);
+  $("#bb-bg").style.backgroundImage = cssUrl(a.billboard || a.poster);
 
   const hist = getHistory().find((h) => h.slug === a.slug);
   const startEp = hist ? hist.ep : (a.episodes[0] ? a.episodes[0].n : 1);
@@ -2132,7 +2132,7 @@ function renderBillboard() {
       '</div>' +
     '</div>' +
     '<div class="bb-art-wrap">' +
-      (a.poster ? '<img class="bb-art" src="' + esc(a.poster) + '" alt="Poster ' + esc(a.title) + '" data-open="' + esc(a.slug) + '" />' : '') +
+      ((a.billboard || a.poster) ? '<img class="bb-art" src="' + esc(a.billboard || a.poster) + '" alt="Sampul Billboard ' + esc(a.title) + '" data-open="' + esc(a.slug) + '" />' : '') +
     '</div>';
 
   $("#bb-dots").innerHTML = heroItems.map((it, idx) =>
@@ -2443,7 +2443,7 @@ function renderDetail(slug) {
 
   view.innerHTML =
     '<section class="detail-hero">' +
-      '<div class="detail-bg" style="background-image:' + cssUrl(a.poster) + '"></div>' +
+       '<div class="detail-bg" style="background-image:' + cssUrl(a.billboard || a.poster) + '"></div>' +
       '<div class="detail-vignette"></div>' +
       '<div class="detail-inner">' +
         '<a href="#/" class="back-pill">← Kembali ke Beranda</a>' +
@@ -3400,6 +3400,7 @@ function normalizeTitle(a) {
   if (!Array.isArray(a.episodes)) a.episodes = [];
   if (!Array.isArray(a.genre)) a.genre = a.genre ? [a.genre] : [];
   if (typeof a.rating !== "number") a.rating = 0;
+  if (typeof a.billboard !== "string") a.billboard = "";
   a.episodes.forEach((ep) => {
     if (!ep || typeof ep !== "object") return;
     if (typeof ep.src !== "string") ep.src = "";

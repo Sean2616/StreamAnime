@@ -261,6 +261,8 @@ function validateCatalog(input) {
     if (!isDateStr(updated)) return { error: title + ": tanggal update harus format YYYY-MM-DD." };
     const poster = str(a.poster, 900000);
     if (poster.length > 900000) return { error: title + ": poster terlalu besar." };
+    // Sampul Billboard (portrait 1200x1600) untuk aplikasi & hero beranda.
+    const billboard = str(a.billboard, 5000).trim();
     let episodesIn = [];
     if (a.episodes != null) {
       if (!Array.isArray(a.episodes)) return { error: title + ": episodes harus berupa array." };
@@ -312,6 +314,7 @@ function validateCatalog(input) {
       studio: str(a.studio, 300),
       updated,
       poster,
+      billboard,
       synopsis: str(a.synopsis, 5000),
       episodes,
     });

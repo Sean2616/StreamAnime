@@ -143,6 +143,10 @@
         <input type="text" id="f-poster" placeholder="https://.../poster.jpg">
         <p class="note" id="poster-note"></p>
         <img id="poster-preview" class="poster-preview hidden" alt="Pratinjau poster">
+        <label for="f-billboard">Sampul Billboard (URL gambar)</label>
+        <input type="text" id="f-billboard" placeholder="https://.../billboard.jpg">
+        <p class="note" id="billboard-note">Untuk Billboard aplikasi &amp; hero beranda. Disarankan portrait 1200×1600 (3:4), karakter di atas/tengah, bagian bawah gelap untuk judul dan tombol. Kosongkan untuk memakai poster.</p>
+        <img id="billboard-preview" class="poster-preview hidden" alt="Pratinjau sampul Billboard">
         <label for="f-synopsis">Sinopsis</label>
         <textarea id="f-synopsis" placeholder="Sinopsis singkat anime"></textarea>
 
@@ -262,7 +266,7 @@ function renderList(){
 $("#search").addEventListener("input", renderList);
 $("#btn-add").addEventListener("click", function(){
   collectForm();
-  var a={slug:"",title:"",alt:"",genre:[],year:new Date().getFullYear(),rating:0,status:"Ongoing",studio:"",updated:todayStr(),poster:"",synopsis:"",episodes:[]};
+  var a={slug:"",title:"",alt:"",genre:[],year:new Date().getFullYear(),rating:0,status:"Ongoing",studio:"",updated:todayStr(),poster:"",billboard:"",synopsis:"",episodes:[]};
   catalog.push(a);
   selected=catalog.length-1;
   isNewDraft=true;
@@ -298,6 +302,10 @@ function renderForm(){
     : (poster ? "Poster saat ini dari URL di atas. Kosongkan untuk menghapus poster." : "Belum ada poster. Isi URL gambar bila ada.");
   var img=$("#poster-preview");
   if(poster){ img.src=poster; img.classList.remove("hidden"); } else { img.removeAttribute("src"); img.classList.add("hidden"); }
+  var billboard=a.billboard||"";
+  $("#f-billboard").value=billboard;
+  var bimg=$("#billboard-preview");
+  if(billboard){ bimg.src=billboard; bimg.classList.remove("hidden"); } else { bimg.removeAttribute("src"); bimg.classList.add("hidden"); }
   renderEpisodes();
 }
 function collectForm(){
@@ -316,14 +324,19 @@ function collectForm(){
   if(posterInput){ a.poster=posterInput; }
   else if(oldPoster.indexOf("data:")===0){ a.poster=oldPoster; } // kosong = tetap pakai poster tertanam
   else { a.poster=""; }
+  a.billboard=$("#f-billboard").value.trim();
   a.synopsis=$("#f-synopsis").value;
   a.episodes=collectEpisodes();
 }
-["f-title","f-slug","f-alt","f-year","f-rating","f-status","f-updated","f-studio","f-genre","f-poster","f-synopsis"].forEach(function(id){
+["f-title","f-slug","f-alt","f-year","f-rating","f-status","f-updated","f-studio","f-genre","f-poster","f-billboard","f-synopsis"].forEach(function(id){
   document.getElementById(id).addEventListener("input", function(){
     var a=current(); if(!a) return;
     if(id==="f-title" && isNewDraft){ $("#f-slug").value=slugify($("#f-title").value); }
     collectForm(); setDirty(true);
+    if(id==="f-billboard"){
+      var bv=$("#f-billboard").value.trim(), bimg=$("#billboard-preview");
+      if(bv){ bimg.src=bv; bimg.classList.remove("hidden"); } else { bimg.removeAttribute("src"); bimg.classList.add("hidden"); }
+    }
     if(id==="f-title" || id==="f-slug") renderListKeepingForm();
   });
 });
