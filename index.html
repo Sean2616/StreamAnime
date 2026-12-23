@@ -2661,7 +2661,7 @@ function posterCardHtml(a) {
     '<button type="button" class="nf-card" data-open="' + esc(a.slug) + '">' +
       '<div class="nf-card-thumb">' +
         (a.poster
-          ? '<img src="' + esc(a.poster) + '" alt="Poster ' + esc(a.title) + '" loading="lazy" />'
+          ? '<img src="' + esc(a.poster) + '" alt="Poster ' + esc(a.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(a.billboard || "") + '\'" />'
           : '<div class="nf-card-fallback">' + esc(a.title.charAt(0)) + '</div>') +
         '<span class="card-fade"></span>' +
         posterCaptionHtml(a, false) +
@@ -3004,7 +3004,7 @@ function renderEpisodeItemsHtml(a, eps, activeEpNum) {
   }
   return '<ul class="nf-ep-list">' + eps.map((ep) => {
     const srvs = epSources(ep);
-    const thumb = ep.thumb || a.poster;
+    const thumb = ep.thumb || a.billboard || a.poster;
     const isPlaying = activeEpNum != null && ep.n === activeEpNum;
     return (
       '<li>' +
@@ -3069,7 +3069,7 @@ function renderDetail(slug) {
         '<div class="detail-grid">' +
           '<div>' +
             (a.poster
-              ? '<img class="detail-poster" src="' + esc(a.poster) + '" alt="Poster ' + esc(a.title) + '" />'
+              ? '<img class="detail-poster" src="' + esc(a.poster) + '" alt="Poster ' + esc(a.title) + '" onerror="this.onerror=null;this.src=\'' + esc(a.billboard || "") + '\'" />'
               : '<div class="detail-poster nf-card-fallback">' + esc(a.title.charAt(0)) + '</div>') +
           '</div>' +
           '<div>' +
