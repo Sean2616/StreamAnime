@@ -2445,6 +2445,15 @@ html,body{overflow-x:clip}
 .detail-side-meta{color:#f2f2f5;text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)}
 .detail-side-meta .lbl{color:#d7d7de;font-weight:700}
 .detail-synopsis{text-shadow:0 1px 8px rgba(0,0,0,.9)}
+
+/* Mobile detail: full synopsis below banner, tidy */
+@media(max-width:860px){
+  .detail-hero{height:auto;min-height:0;overflow:hidden}
+  .detail-bg-img{height:380px;bottom:auto}
+  .detail-vignette{height:380px;bottom:auto}
+  .detail-inner{height:auto;padding:292px 18px 18px}
+  .detail-synopsis{margin-top:12px}
+}
 </style>
 </head>
 <body>
