@@ -2006,6 +2006,27 @@ body{background:#0b0b0f;font-family:var(--sans)}
   .nf-card{flex-basis:132px}
   .nf-card-thumb{width:132px;height:197px}
 }
+
+/* HYBRID: unsur web lama + aplikasi */
+.row-more{display:inline-flex}
+@media(min-width:861px){
+  .billboard{max-width:none;height:auto;min-height:min(88vh,720px);padding:calc(var(--nav-h) + 30px) 4% 64px}
+  .bb-bg{filter:blur(22px) saturate(1.25) brightness(.42);transform:scale(1.1);background-position:center 22%}
+  .bb-vignette{background:linear-gradient(90deg,rgba(11,11,15,.94) 0%,rgba(11,11,15,.72) 45%,rgba(11,11,15,.35) 75%,rgba(11,11,15,.75)),linear-gradient(180deg,rgba(11,11,15,.5),transparent 35%,rgba(11,11,15,.92))}
+  .bb-title{font-size:56px;max-width:15ch}
+  .bb-desc{display:-webkit-box;font-size:16px;line-height:1.55;color:#e6e6e6;max-width:54ch;margin:14px 0 0}
+  .bb-genres{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .btn-icon-circle{display:inline-flex}
+  .nf-card{flex-basis:158px}
+  .nf-card-thumb{width:158px;height:237px}
+  .row-head h2{font-size:22px}
+}
+@media(max-width:860px){
+  .billboard{height:540px;min-height:540px}
+  .nf-card{flex-basis:138px}
+  .nf-card-thumb{width:138px;height:206px}
+  .bb-desc{display:-webkit-box;-webkit-line-clamp:2;font-size:13.5px;line-height:1.45;color:#e6e6e6;margin:10px 0 0}
+}
 </style>
 </head>
 <body>
@@ -2458,6 +2479,8 @@ function renderNetflixHome() {
     sections.push(rowSectionHtml("row-mylist", "Daftar Saya", myAnime.map(posterCardHtml).join(""), "nav:mylist"));
   }
 
+  const az = CATALOG.slice().sort((x, y) => x.title.localeCompare(y.title)).slice(0, 24);
+  sections.push(rowSectionHtml("row-az", "Semua Koleksi A–Z", az.map(posterCardHtml).join(""), "nav:catalog"));
   $("#rails-stage").innerHTML = sections.join("");
 }
 
