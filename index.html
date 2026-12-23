@@ -1811,6 +1811,77 @@ img { max-width: 100%; }
 }
 .footer-links a:hover,
 .footer-links button:hover { text-decoration: underline; color: #fff; }
+
+/* ================= APP-STYLE REDESIGN (mirip aplikasi SukaIndo) ================= */
+:root { --bg:#000; --bg-deep:#000; --surface:#141414; --red:#e50914; }
+body { background:#000; }
+.brand { text-transform:none; letter-spacing:-0.02em; font-size:30px; color:#fff; }
+.brand .brand-s { color:var(--red); transform:none; }
+.brand .brand-rest { color:#fff; transform:none; }
+.nf-nav { background:linear-gradient(180deg,rgba(0,0,0,.82),rgba(0,0,0,0)); }
+.nf-nav.solid { background:rgba(0,0,0,.94); }
+.search-box { border-radius:999px; background:rgba(20,20,20,.72); }
+.billboard { min-height:94svh; padding:calc(var(--nav-h) + 20px) 4% 72px; align-items:flex-end; background:#000; }
+.bb-bg { inset:0; background-position:center 18%; filter:none; transform:none; }
+.bb-vignette { background:linear-gradient(90deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 42%,rgba(0,0,0,.08) 72%,rgba(0,0,0,.35) 100%),linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.25) 58%,#000 100%); }
+.bb-inner { grid-template-columns:minmax(0,680px); gap:0; align-items:end; }
+.bb-tag { color:#ff7a85; letter-spacing:.18em; font-size:13px; margin-bottom:8px; }
+.bb-title { font-size:clamp(38px,5.2vw,72px); max-width:14ch; }
+.bb-alt { display:none; }
+.bb-meta { gap:8px; font-size:16px; color:#f2f2f2; }
+.bb-rating { color:#f5c518; font-weight:800; }
+.bb-dot { color:#bdbdbd; }
+.bb-desc { -webkit-line-clamp:2; max-width:52ch; }
+.bb-genres { display:none; }
+.btn-play { background:var(--red); color:#fff; border-radius:10px; padding:12px 30px; }
+.btn-play:hover { background:var(--red-hover); }
+.btn-glass { background:rgba(0,0,0,.45); border:1.5px solid rgba(255,255,255,.85); border-radius:10px; padding:11px 26px; }
+.btn-glass:hover { background:rgba(255,255,255,.16); }
+.bb-dots { left:4%; right:auto; bottom:26px; }
+.bb-dots button { width:22px; height:5px; border-radius:999px; }
+.rails-stage { margin-top:-18px; background:#000; }
+.row-head h2 { font-size:clamp(19px,1.8vw,24px); }
+.nf-card { border-radius:10px; background:#101010; }
+.nf-card-thumb { aspect-ratio:2/3; }
+.top10-card { flex-basis:clamp(205px,21vw,275px); }
+.top10-num { color:#000; -webkit-text-stroke:3px #6b6b6b; }
+.top10-poster { width:clamp(125px,12.5vw,165px); border-radius:10px; }
+.ep-card { border-radius:12px; background:#101010; }
+.bottom-nav { display:none; }
+@media (max-width:860px) {
+  :root { --nav-h:62px; }
+  body { padding-bottom:74px; }
+  .brand { font-size:25px; }
+  .search-box { width:132px; }
+  .mobile-tabs { display:none !important; }
+  .billboard { min-height:92svh; padding:calc(var(--nav-h) + 8px) 18px 58px; align-items:flex-end; }
+  .bb-bg { background-position:center top; }
+  .bb-vignette { background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,.18) 52%,rgba(0,0,0,.92) 82%,#000 100%); }
+  .bb-inner { text-align:left; }
+  .bb-tag,.bb-meta,.bb-actions { justify-content:flex-start; }
+  .bb-tag { font-size:12px; }
+  .bb-title { font-size:clamp(34px,10vw,46px); margin:0 0 8px; max-width:12ch; }
+  .bb-meta { font-size:14.5px; gap:6px; margin-bottom:16px; }
+  .bb-desc { display:none; }
+  .btn-play,.btn-glass { min-height:48px; padding:11px 24px; font-size:16px; border-radius:10px; }
+  .btn-icon-circle { width:48px; height:48px; }
+  .bb-dots { left:18px; transform:none; bottom:20px; }
+  .rails-stage { margin-top:0; padding-top:14px; }
+  .row-head { padding:0 18px; }
+  .row-track { padding:8px 18px 18px; gap:10px; }
+  .nf-card { flex-basis:min(42vw,168px); }
+  .nf-card-title { font-size:14px; }
+  .top10-card { flex-basis:196px; }
+  .top10-num { font-size:118px; margin-right:-16px; }
+  .top10-poster { width:126px; }
+  .ep-card { flex-basis:min(78vw,300px); }
+  .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:95; display:grid; grid-template-columns:repeat(4,1fr); background:rgba(8,8,8,.96); backdrop-filter:blur(14px); border-top:1px solid rgba(255,255,255,.1); padding:7px 8px calc(7px + env(safe-area-inset-bottom)); }
+  .bottom-nav button { background:none; border:none; color:#a8a8a8; font-size:11.5px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 2px; border-radius:10px; }
+  .bottom-nav button span { font-size:21px; line-height:1; }
+  .bottom-nav button.active { color:#fff; }
+  .bottom-nav button.active span { color:var(--red); }
+  .nf-footer { padding-bottom:28px; }
+}
 </style>
 </head>
 <body>
@@ -1818,7 +1889,7 @@ img { max-width: 100%; }
 <!-- ================= NAVBAR ================= -->
 <header class="nf-nav" id="nf-nav">
   <div class="nav-left">
-    <a href="#/" class="brand" id="brand-home" aria-label="SukaIndo Beranda"><span>SUKAINDO</span></a>
+    <a href="#/" class="brand" id="brand-home" aria-label="SukaIndo Beranda"><span class="brand-s">S</span><span class="brand-rest">ukaIndo</span></a>
     <ul class="nav-links" id="nav-links">
       <li><button type="button" data-nav="home" class="active">Beranda</button></li>
       <li><button type="button" data-nav="ongoing">Ongoing</button></li>
@@ -1907,10 +1978,17 @@ img { max-width: 100%; }
   <div id="view-watch" hidden></div>
 </main>
 
+<nav class="bottom-nav" aria-label="Navigasi aplikasi">
+  <button type="button" data-nav="home" class="active"><span>⌂</span>Beranda</button>
+  <button type="button" data-nav="catalog"><span>▦</span>Katalog</button>
+  <button type="button" data-nav="mylist"><span>♥</span>Daftar Saya</button>
+  <button type="button" id="bottom-search"><span>⌕</span>Cari</button>
+</nav>
+
 <footer class="nf-footer">
   <div class="nf-footer-inner">
     <div>
-      <div style="color:var(--red);font-weight:900;letter-spacing:0.08em;font-size:16px;margin-bottom:4px">SUKAINDO</div>
+      <div style="font-weight:900;font-size:18px;margin-bottom:4px"><span style="color:var(--red)">S</span>ukaIndo</div>
       <div id="footer-stats">Streaming Anime Subtitle Indonesia · Kualitas HD</div>
     </div>
     <div class="footer-links">
@@ -2088,10 +2166,14 @@ let heroIdx = 0;
 let heroTimer = null;
 
 function buildHeroPool() {
-  const ongoing = CATALOG.filter((a) => a.status === "Ongoing");
-  const top = CATALOG.filter((a) => a.status !== "Ongoing").slice().sort((x, y) => y.rating - x.rating);
-  heroItems = [...ongoing, ...top].slice(0, 5);
-  if (heroIdx >= heroItems.length) heroIdx = 0;
+  if (heroItems.length && heroItems.every((a) => bySlug(a.slug))) return;
+  const pool = CATALOG.filter((a) => a.billboard || a.poster).slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  heroItems = pool.slice(0, 8);
+  heroIdx = 0;
 }
 
 function renderBillboard() {
@@ -2110,30 +2192,28 @@ function renderBillboard() {
 
   $("#bb-inner").innerHTML =
     '<div>' +
-      '<div class="bb-tag"><span class="n-mark">S</span> ' + (a.status === "Ongoing" ? "SEDANG TAYANG MINGGUAN" : "ANIME UNGGULAN SUKAINDO") + '</div>' +
+       '<div class="bb-tag">SEDANG TREN SEKARANG</div>' +
       '<h1 class="bb-title">' + esc(a.title) + '</h1>' +
       (a.alt ? '<p class="bb-alt">' + esc(a.alt) + '</p>' : '') +
       '<div class="bb-meta">' +
-        '<span class="match-score">' + matchPct(a.rating) + '% Cocok</span>' +
-        '<span>★ ' + a.rating.toFixed(2).replace(/\.00$/, ".0") + '</span>' +
-        '<span>' + a.year + '</span>' +
-        '<span class="status-pill ' + a.status.toLowerCase() + '">' + a.status + '</span>' +
+        '' +
+        '<span class="bb-rating">★ ' + a.rating.toFixed(1) + '</span><span class="bb-dot">·</span>' +
+        '<span>' + a.year + '</span><span class="bb-dot">·</span>' +
+        '<span>' + esc(a.genre.slice(0, 2).join(' · ')) + '</span><span class="bb-dot">·</span>' +
         '<span>' + a.episodes.length + ' Episode</span>' +
-        '<span class="hd-pill">HD</span>' +
+        '' +
       '</div>' +
       '<p class="bb-desc">' + esc(a.synopsis || "Tonton anime pilihan dengan subtitle Indonesia kualitas jernih.") + '</p>' +
       '<div class="bb-genres">' + a.genre.map((g) => '<span>' + esc(g) + '</span>').join("") + (a.studio ? '<span>Studio: ' + esc(a.studio) + '</span>' : '') + '</div>' +
       '<div class="bb-actions">' +
         (a.episodes.length
-          ? '<button type="button" class="btn-play" data-watch="' + esc(a.slug) + '/' + startEp + '"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>' + (hist ? 'Lanjut Ep ' + startEp : 'Putar Sekarang') + '</span></button>'
+          ? '<button type="button" class="btn-play" data-watch="' + esc(a.slug) + '/' + startEp + '"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>' + (hist ? 'Lanjut Ep ' + startEp : 'Putar') + '</span></button>'
           : '') +
-        '<button type="button" class="btn-glass" data-open="' + esc(a.slug) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Selengkapnya</span></button>' +
+        '<button type="button" class="btn-glass" data-open="' + esc(a.slug) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Detail</span></button>' +
         '<button type="button" class="btn-icon-circle' + (saved ? ' saved' : '') + '" data-toggle-list="' + esc(a.slug) + '" title="' + (saved ? 'Hapus dari Daftar Saya' : 'Tambah ke Daftar Saya') + '" aria-label="Daftar Saya">' + (saved ? '✓' : '+') + '</button>' +
       '</div>' +
     '</div>' +
-    '<div class="bb-art-wrap">' +
-      ((a.billboard || a.poster) ? '<img class="bb-art" src="' + esc(a.billboard || a.poster) + '" alt="Sampul Billboard ' + esc(a.title) + '" data-open="' + esc(a.slug) + '" />' : '') +
-    '</div>';
+    '';
 
   $("#bb-dots").innerHTML = heroItems.map((it, idx) =>
     '<button type="button" data-hero-idx="' + idx + '" class="' + (idx === heroIdx ? 'active' : '') + '" aria-label="Slide ' + (idx + 1) + ': ' + esc(it.title) + '"></button>'
@@ -2193,7 +2273,7 @@ function renderNetflixHome() {
         '</div>'
       );
     }).join("");
-    sections.push(rowSectionHtml("row-cw", "Lanjutkan Menonton", cwHtml, ""));
+    sections.push(rowSectionHtml("row-cw", "Riwayat Terakhir Nonton", cwHtml, ""));
   }
 
   // 2. Top 10 Highest Rated Anime
@@ -2210,7 +2290,7 @@ function renderNetflixHome() {
         '</div>' +
       '</button>'
     ).join("");
-    sections.push(rowSectionHtml("row-top10", "Top 10 Anime Rating Tertinggi di SukaIndo", top10Html, "sort:rating"));
+    sections.push(rowSectionHtml("row-top10", "Top 10 Anime di SukaIndo Hari Ini", top10Html, "sort:rating"));
   }
 
   // 4. My List Row (if user saved items)
@@ -2458,9 +2538,9 @@ function renderDetail(slug) {
             '<h1 class="detail-title">' + esc(a.title) + '</h1>' +
             (a.alt ? '<p class="detail-alt">' + esc(a.alt) + '</p>' : '') +
             '<div class="bb-meta">' +
-              '<span class="match-score">' + matchPct(a.rating) + '% Cocok</span>' +
+              '' +
               '<span>★ ' + a.rating.toFixed(2).replace(/\.00$/, ".0") + ' / 10</span>' +
-              '<span>' + a.year + '</span>' +
+              '<span>' + a.year + '</span><span class="bb-dot">·</span>' +
               '<span class="status-pill ' + a.status.toLowerCase() + '">' + esc(a.status) + '</span>' +
               '<span>' + a.episodes.length + ' Episode</span>' +
               '<span class="hd-pill">SUB INDO</span>' +
@@ -3320,6 +3400,10 @@ document.addEventListener("click", (e) => {
   }
 });
 
+$("#bottom-search").addEventListener("click", () => {
+  location.hash = "#/catalog";
+  setTimeout(() => { const q = $("#q"); if (q) q.focus(); }, 80);
+});
 $("#brand-home").addEventListener("click", (e) => {
   e.preventDefault();
   openSubview("home", { resetFilters: true });
