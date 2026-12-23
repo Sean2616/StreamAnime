@@ -2369,6 +2369,12 @@ body{background:#0b0b0f;font-family:var(--sans)}
 .row-track{padding-top:16px;padding-bottom:18px;margin-top:-16px;margin-bottom:-18px}
 .row-viewport{overflow:visible}
 .nf-row{overflow:visible}
+
+/* Row hover room v2 */
+.row-track{padding-top:26px;padding-bottom:30px;margin-top:-26px;margin-bottom:-30px;padding-left:14px;padding-right:14px;margin-left:-14px;margin-right:-14px}
+@media (hover:hover) and (pointer:fine){
+  .row-track .nf-card:hover,.row-track .top10-card:hover{transform:translateY(-10px) scale(1.07)}
+}
 </style>
 </head>
 <body>
