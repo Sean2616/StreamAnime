@@ -2562,8 +2562,11 @@ function getHistory() {
 }
 function recordHistory(slug, epNum) {
   if (!slug || !epNum) return;
+  const old = getHistory().find((x) => x && x.slug === slug);
   const list = getHistory().filter((x) => x && x.slug !== slug);
-  list.unshift({ slug, ep: epNum, ts: Date.now() });
+  const item = { slug, ep: epNum, ts: Date.now() };
+  if (old && old.ep === epNum) { item.pos = old.pos; item.dur = old.dur; item.frame = old.frame; }
+  list.unshift(item);
   try { localStorage.setItem(LS_HISTORY, JSON.stringify(list.slice(0, 24))); } catch (e) {}
 }
 let currentWatch = null;
@@ -3416,7 +3419,12 @@ function mountNetflixVideoPlayer(stage, opts) {
     wakeControls();
   }
 
-  v.addEventListener("loadedmetadata", () => { spin.hidden = true; updateTimeline(); });
+  v.addEventListener("loadedmetadata", () => {
+    spin.hidden = true;
+    const h = getHistory().find((x) => x && currentWatch && x.slug === currentWatch.slug && x.ep === currentWatch.ep);
+    if (h && h.pos > 5 && (!h.dur || h.pos < h.dur - 10)) { try { v.currentTime = h.pos; } catch (e) {} }
+    updateTimeline();
+  });
   v.addEventListener("canplay", () => { spin.hidden = true; });
   v.addEventListener("playing", () => { spin.hidden = true; syncPlayIcons(); });
   v.addEventListener("waiting", () => { spin.hidden = false; });
@@ -3554,7 +3562,7 @@ function loadSource(url, forceVideo, opts) {
   }
   if (!forceVideo && isEmbedUrl(clean)) {
     stage.innerHTML =
-      '<iframe id="embed-frame" src="' + esc(embedUrl(clean)) + '" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" title="Video player"></iframe>' +
+       '<iframe id="embed-frame" src="' + esc(embedUrl(clean)) + '" sandbox="allow-scripts allow-same-origin allow-presentation" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" title="Video player"></iframe>' +
       (needsSmartScale ? '<button type="button" class="drive-fs-hit" id="drive-fs-hit" aria-label="Layar penuh" hidden></button>' : '');
     if (needsSmartScale && stage) {
       const frame = $("#embed-frame", stage);
