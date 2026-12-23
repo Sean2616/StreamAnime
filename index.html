@@ -2362,6 +2362,18 @@ body{background:#0b0b0f;font-family:var(--sans)}
 .billboard.has-web-art .bb-bg{background-size:cover;background-position:center 30%}
 .billboard.has-web-art .bb-vignette{background:linear-gradient(90deg,rgba(11,11,15,.92) 0%,rgba(11,11,15,.6) 42%,rgba(11,11,15,.06) 72%),linear-gradient(180deg,rgba(11,11,15,.5),transparent 32%,transparent 60%,rgba(11,11,15,.96))}
 @media(max-width:860px){.billboard.has-web-art{height:64svh}.billboard.has-web-art .bb-bg{background-position:center 25%}}
+
+/* Billboard Website rapat, minim ruang kosong */
+.billboard.has-web-art{min-height:min(72vh,620px);padding-bottom:44px}
+.billboard.has-web-art .bb-bg{background-size:auto 128%;background-position:right center}
+.billboard.has-web-art .bb-vignette{background:linear-gradient(90deg,rgba(11,11,15,.88) 0%,rgba(11,11,15,.52) 38%,rgba(11,11,15,.04) 66%),linear-gradient(180deg,rgba(11,11,15,.45),transparent 30%,transparent 62%,rgba(11,11,15,.94))}
+.billboard.has-web-art .bb-inner{max-width:820px}
+.billboard.has-web-art .bb-title{font-size:clamp(44px,4.6vw,68px)}
+.billboard.has-web-art .bb-desc{max-width:620px;font-size:16.5px}
+@media(max-width:860px){
+  .billboard.has-web-art{height:58svh}
+  .billboard.has-web-art .bb-bg{background-size:auto 118%;background-position:right top}
+}
 </style>
 </head>
 <body>
