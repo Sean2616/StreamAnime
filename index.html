@@ -2353,6 +2353,17 @@ body{background:#0b0b0f;font-family:var(--sans)}
   .bb-arrow:hover{background:rgba(229,9,20,.85)}
   .bb-prev{left:18px}.bb-next{right:18px}
 }
+
+/* Card hover select animation */
+@media (hover:hover) and (pointer:fine){
+  .nf-card,.top10-card,.ep-card{transition:transform .28s cubic-bezier(.2,.8,.25,1.2),box-shadow .28s ease,outline-color .28s ease;will-change:transform}
+  .nf-card:hover,.top10-card:hover{transform:translateY(-8px) scale(1.06);z-index:6;position:relative}
+  .nf-card:hover .nf-card-thumb,.top10-card:hover .top10-poster{box-shadow:0 18px 42px rgba(0,0,0,.65),0 0 0 2px #e50914,0 0 26px rgba(229,9,20,.45)}
+  .nf-card .nf-card-thumb img,.top10-card .top10-poster img{transition:transform .45s ease,filter .45s ease}
+  .nf-card:hover .nf-card-thumb img,.top10-card:hover .top10-poster img{transform:scale(1.09);filter:brightness(1.1)}
+  .nf-card:hover .poster-caption-title,.top10-card:hover .poster-caption-title{color:#fff;text-shadow:0 2px 14px rgba(229,9,20,.8)}
+  .ep-card:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 2px rgba(229,9,20,.85)}
+}
 </style>
 </head>
 <body>
