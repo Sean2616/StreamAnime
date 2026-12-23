@@ -2067,7 +2067,7 @@ body{background:#0b0b0f;font-family:var(--sans)}
       <li><button type="button" data-nav="catalog">Katalog A–Z</button></li>
     </ul>
   </div>
-  <div class="nav-right"><button type="button" class="nav-icon-btn" id="nav-refresh" aria-label="Muat ulang katalog" title="Muat ulang katalog">↻</button>
+  <div class="nav-right">
     <div class="search-box" role="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input type="search" id="nav-q" placeholder="Judul, genre, studio…" aria-label="Cari anime" autocomplete="off" />
@@ -3606,7 +3606,6 @@ document.addEventListener("click", (e) => {
   }
 });
 
-$("#nav-refresh").addEventListener("click", () => { location.reload(); });
 $("#brand-home").addEventListener("click", (e) => {
   e.preventDefault();
   openSubview("home", { resetFilters: true });
