@@ -17,11 +17,20 @@ function b64d(s) {
 async function getDownload(fileId) {
   const hit = dlCache.get(fileId);
   if (hit && Date.now() - hit.ts < 5 * 60 * 1000) return hit;
-  const res = await fetch("https://g.api.mega.co.nz/cs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify([{ a: "g", g: 1, p: fileId }]),
-  });
+  let res;
+  try {
+    res = await fetch("https://g.api.mega.co.nz/cs?id=0&n=sukaindo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify([{ a: "g", g: 1, p: fileId }]),
+    });
+  } catch (e1) {
+    res = await fetch("https://api.mega.co.nz/cs?id=0&n=sukaindo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify([{ a: "g", g: 1, p: fileId }]),
+    });
+  }
   const data = (await res.json())[0];
   if (!data || !data.g) throw new Error("MEGA file not found");
   const entry = { url: data.g.replace(/^http:/, "https:"), size: data.s, ts: Date.now() };
@@ -63,7 +72,9 @@ self.addEventListener("fetch", (event) => {
       // cap chunk to 8MB per response for smooth streaming
       end = Math.min(end, start + 8 * 1024 * 1024 - 1, size - 1);
       const alignedStart = Math.floor(start / 16) * 16;
-      const res = await fetch(dl, { headers: { Range: `bytes=${alignedStart}-${end}` } });
+      let res;
+      try { res = await fetch(dl, { headers: { Range: `bytes=${alignedStart}-${end}` } }); }
+      catch (e2) { dlCache.delete(fileId); throw new Error("download fetch: " + e2.message); }
       if (!res.ok && res.status !== 206) throw new Error("MEGA download failed " + res.status);
       const enc = new Uint8Array(await res.arrayBuffer());
       const plain = await decryptRange(keyRaw, alignedStart, enc);
