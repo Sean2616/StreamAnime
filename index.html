@@ -1959,7 +1959,7 @@ body{background:#0b0b0f;font-family:var(--sans)}
   .bb-bg{background-position:center}
   .bb-vignette{background:linear-gradient(180deg,transparent calc(100% - 210px),rgba(11,11,15,.66) calc(100% - 110px),rgba(11,11,15,.96))}
   .bb-title{font-size:32px}
-  .bottom-nav{grid-template-columns:repeat(5,1fr);background:#0b0b0f;border-top:none;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+  .bottom-nav{grid-template-columns:repeat(4,1fr);background:#0b0b0f;border-top:none;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
   .bottom-nav button{font-family:var(--condensed);font-size:10.5px;font-weight:400;color:#b3b3b3;border-radius:18px;padding:6px 1px}
   .bottom-nav button span{font-size:26px}
   .bottom-nav button.active{background:#2b0a0e;box-shadow:inset 0 0 0 1px #5c1116;color:#e50914;font-weight:700}
@@ -2123,12 +2123,11 @@ body{background:#0b0b0f;font-family:var(--sans)}
   <div id="view-watch" hidden></div>
 </main>
 
-<nav class="bottom-nav" aria-label="Navigasi aplikasi">
+<nav class="bottom-nav" aria-label="Navigasi">
   <button type="button" data-nav="home" class="active"><span>⌂</span>Beranda</button>
-  <button type="button" data-nav="catalog"><span>▦</span>Daftar Anime</button>
-  <button type="button" id="bottom-search"><span>⌕</span>Cari</button>
-  <button type="button" id="bottom-downloads"><span>↓</span>Unduhan</button>
-  <button type="button" data-nav="mylist"><span>🔖</span>Daftar Saya</button>
+  <button type="button" data-nav="ongoing"><span>◷</span>Ongoing</button>
+  <button type="button" data-nav="mylist"><span>♥</span>Daftar Saya</button>
+  <button type="button" data-nav="catalog"><span>▦</span>Katalog A–Z</button>
 </nav>
 
 <footer class="nf-footer">
@@ -3559,14 +3558,7 @@ document.addEventListener("click", (e) => {
   }
 });
 
-$("#bottom-downloads").addEventListener("click", () => {
-  alert("Unduhan offline hanya tersedia di aplikasi SukaIndo.");
-});
 $("#nav-refresh").addEventListener("click", () => { location.reload(); });
-$("#bottom-search").addEventListener("click", () => {
-  location.hash = "#/catalog";
-  setTimeout(() => { const q = $("#q"); if (q) q.focus(); }, 80);
-});
 $("#brand-home").addEventListener("click", (e) => {
   e.preventDefault();
   openSubview("home", { resetFilters: true });
