@@ -2507,6 +2507,7 @@ let catalogFailed = false;
 const WA_REPORT_NUMBER = "6281268428112";
 const LS_MYLIST = "sukaindo_mylist_v1";
 const LS_HISTORY = "sukaindo_history_v1";
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); }
 
 /* ---------------- helpers ---------------- */
 const $ = (s, el) => (el || document).querySelector(s);
@@ -3558,6 +3559,18 @@ function loadSource(url, forceVideo, opts) {
         '<p><b>Belum ada sumber video untuk episode ini.</b></p>' +
         '<p>Silakan cek kembali nanti atau laporkan jika link bermasalah.</p>' +
       '</div>';
+    return;
+  }
+  const megaMatch = clean.match(/(?:mega\.nz|mega\.co\.nz)\/(?:file|embed)\/([\w-]+)#([\w-]+)/);
+  if (!forceVideo && megaMatch && "serviceWorker" in navigator) {
+    const streamUrl = "/mega-stream/" + megaMatch[1] + "?k=" + encodeURIComponent(megaMatch[2]);
+    navigator.serviceWorker.ready.then(() => {
+      if (!navigator.serviceWorker.controller) {
+        // first visit: SW just installed, reload once so it controls the page
+        if (!sessionStorage.getItem("swReloaded")) { sessionStorage.setItem("swReloaded", "1"); location.reload(); return; }
+      }
+      loadSource(streamUrl, true, opts);
+    }).catch(() => loadSource(clean, false, opts));
     return;
   }
   if (!forceVideo && isEmbedUrl(clean)) {
