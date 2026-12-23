@@ -2381,6 +2381,14 @@ html,body{overflow-x:clip}
 
 /* Fix scroll trap in rows */
 .row-track{overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:none}
+
+/* Hover synopsis preview */
+#hover-preview{position:fixed;z-index:200;width:340px;max-width:88vw;background:rgba(16,16,20,.97);border:1px solid rgba(229,9,20,.55);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.7);padding:14px 16px;pointer-events:none;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .25s ease,transform .25s ease}
+#hover-preview.show{opacity:1;transform:translateY(0) scale(1)}
+#hover-preview h4{margin:0 0 6px;font-size:17px;line-height:1.25}
+#hover-preview .hp-meta{color:#f5c518;font-size:12.5px;margin-bottom:8px}
+#hover-preview p{margin:0;color:#d8d8de;font-size:13.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+#hover-preview .hp-genre{margin-top:10px;color:#ff8a92;font-size:12px}
 </style>
 </head>
 <body>
@@ -4178,6 +4186,46 @@ function scheduleCatalogRetry(attempt) {
 fillFilters();
 route();
 loadServerCatalog(0);
+</script>
+<script>
+/* Hover synopsis preview after 3s */
+(function(){
+  if (!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  const box = document.createElement("div");
+  box.id = "hover-preview";
+  document.body.appendChild(box);
+  let timer = null, current = null;
+  function hide(){ box.classList.remove("show"); current = null; if (timer) { clearTimeout(timer); timer = null; } }
+  document.addEventListener("mouseover", (e) => {
+    const card = e.target.closest("[data-open]");
+    if (!card || card === current) return;
+    hide();
+    current = card;
+    timer = setTimeout(() => {
+      const a = bySlug(card.dataset.open);
+      if (!a || current !== card) return;
+      const syn = (a.synopsis || "").trim();
+      box.innerHTML = "<h4>" + esc(a.title) + "</h4>" +
+        '<div class="hp-meta">★ ' + a.rating.toFixed(2) + " · " + (a.year || "") + " · " + a.episodes.length + " Episode</div>" +
+        "<p>" + esc(syn || "Sinopsis belum tersedia.") + "</p>" +
+        ((a.genre && a.genre.length) ? '<div class="hp-genre">' + esc(a.genre.join(" · ")) + "</div>" : "");
+      const r = card.getBoundingClientRect();
+      let x = r.right + 14, y = Math.min(r.top, window.innerHeight - 280);
+      if (x + 360 > window.innerWidth) x = r.left - 354;
+      if (x < 8) x = 8;
+      if (y < 8) y = 8;
+      box.style.left = x + "px";
+      box.style.top = y + "px";
+      box.classList.add("show");
+    }, 3000);
+  });
+  document.addEventListener("mouseout", (e) => {
+    const card = e.target.closest("[data-open]");
+    if (card && card === current && !card.contains(e.relatedTarget)) hide();
+  });
+  document.addEventListener("click", hide, true);
+  window.addEventListener("scroll", hide, { passive: true });
+})();
 </script>
 </body>
 </html>
