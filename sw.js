@@ -18,7 +18,7 @@ async function getDownload(fileId) {
   const hit = dlCache.get(fileId);
   if (hit && Date.now() - hit.ts < 5 * 60 * 1000) return hit;
   const res = await fetch("/api/mega?id=" + encodeURIComponent(fileId));
-  const data = (await res.json())[0];
+  const data = await res.json();
   if (!data || !data.url) throw new Error("MEGA file not found");
   const entry = { url: data.url.replace(/^http:/, "https:"), size: data.size, ts: Date.now() };
   dlCache.set(fileId, entry);
