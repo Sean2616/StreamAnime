@@ -41,6 +41,41 @@ async function decryptRange(keyRaw, start, buf) {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  if (url.pathname.startsWith("/drive-stream/")) {
+    event.respondWith((async () => {
+      try {
+        const fileId = decodeURIComponent(url.pathname.split("/")[2] || "");
+        const meta = await (await fetch("/api/drive?id=" + encodeURIComponent(fileId))).json();
+        const size = meta.size;
+        if (!size) throw new Error("Drive file not found");
+        let start = 0, end = size - 1;
+        const range = event.request.headers.get("range");
+        if (range) {
+          const m = range.match(/bytes=(\d*)-(\d*)/);
+          if (m) {
+            if (m[1]) start = parseInt(m[1], 10);
+            if (m[2]) end = Math.min(size - 1, parseInt(m[2], 10));
+          }
+        }
+        end = Math.min(end, start + 8 * 1024 * 1024 - 1, size - 1);
+        const res = await fetch("/api/drive?id=" + encodeURIComponent(fileId) + "&start=" + start + "&end=" + end);
+        if (!res.ok) throw new Error("drive fetch " + res.status);
+        const body = new Uint8Array(await res.arrayBuffer());
+        return new Response(body, {
+          status: 206,
+          headers: {
+            "Content-Type": "video/mp4",
+            "Content-Range": `bytes ${start}-${start + body.length - 1}/${size}`,
+            "Content-Length": String(body.length),
+            "Accept-Ranges": "bytes",
+          },
+        });
+      } catch (err) {
+        return new Response("Drive stream error: " + err.message, { status: 502 });
+      }
+    })());
+    return;
+  }
   if (!url.pathname.startsWith("/mega-stream/")) return;
   event.respondWith((async () => {
     try {

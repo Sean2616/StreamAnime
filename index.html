@@ -3561,6 +3561,17 @@ function loadSource(url, forceVideo, opts) {
       '</div>';
     return;
   }
+  const driveMatch = clean.match(/(?:drive|docs)\.google\.com\/file\/d\/([\w-]+)/);
+  if (!forceVideo && driveMatch && "serviceWorker" in navigator) {
+    const streamUrl = "/drive-stream/" + driveMatch[1];
+    navigator.serviceWorker.ready.then(() => {
+      if (!navigator.serviceWorker.controller && !sessionStorage.getItem("swReloaded")) {
+        sessionStorage.setItem("swReloaded", "1"); location.reload(); return;
+      }
+      loadSource(streamUrl, true, opts);
+    }).catch(() => loadSource(clean, false, opts));
+    return;
+  }
   const megaMatch = clean.match(/(?:mega\.nz|mega\.co\.nz)\/(?:file|embed)\/([\w-]+)#([\w-]+)/);
   if (!forceVideo && megaMatch && "serviceWorker" in navigator) {
     const streamUrl = "/mega-stream/" + megaMatch[1] + "?k=" + encodeURIComponent(megaMatch[2]);
