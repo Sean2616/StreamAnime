@@ -2061,6 +2061,275 @@ body{background:#0b0b0f;font-family:var(--sans)}
   .bb-art{width:340px;aspect-ratio:3/4;object-fit:cover;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);cursor:pointer;display:block}
   .bb-bg{filter:blur(18px) saturate(1.3) brightness(.5)}
 }
+/* Billboard gaya web lama */
+.billboard {
+  position: relative;
+  min-height: min(82vh, 690px);
+  display: flex;
+  align-items: center;
+  padding: calc(var(--nav-h) + 34px) 4% 86px;
+  overflow: hidden;
+  background: var(--bg-deep);
+}
+.bb-bg {
+  position: absolute;
+  inset: -32px;
+  background-size: cover;
+  background-position: center 22%;
+  filter: blur(26px) saturate(1.3) brightness(0.38);
+  transform: scale(1.12);
+  transition: background-image 0.45s ease;
+  pointer-events: none;
+}
+.bb-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #141414 0%, rgba(20, 20, 20, 0.92) 38%, rgba(20, 20, 20, 0.45) 70%, rgba(20, 20, 20, 0.82) 100%),
+    linear-gradient(180deg, rgba(20, 20, 20, 0.45) 0%, rgba(20, 20, 20, 0) 28%, rgba(20, 20, 20, 0.68) 78%, #141414 100%);
+  pointer-events: none;
+}
+.bb-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 270px;
+  gap: 40px;
+  align-items: center;
+}
+.bb-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #d4d4d4;
+  margin-bottom: 10px;
+}
+.bb-tag .n-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.bb-title {
+  margin: 0 0 6px;
+  font-size: clamp(28px, 4.3vw, 54px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.75);
+  max-width: 18ch;
+}
+.bb-alt {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #b8b8b8;
+}
+.bb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.match-score { color: var(--match); font-weight: 800; }
+.hd-pill {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #e5e5e5;
+}
+.status-pill {
+  padding: 2px 9px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.status-pill.ongoing { background: var(--red); color: #fff; }
+.status-pill.completed { background: rgba(70, 211, 105, 0.18); color: var(--match); border: 1px solid rgba(70, 211, 105, 0.4); }
+
+.bb-desc {
+  margin: 0 0 18px;
+  color: #dcdcdc;
+  font-size: 15.5px;
+  line-height: 1.55;
+  max-width: 58ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.bb-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+.bb-genres span {
+  font-size: 12.5px;
+  color: #cfcfcf;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.bb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.btn-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  border-radius: 4px;
+  padding: 11px 24px;
+  font-size: 15.5px;
+  font-weight: 800;
+  min-height: 44px;
+  transition: background 0.16s ease, transform 0.14s ease;
+}
+.btn-play:hover { background: rgba(255, 255, 255, 0.82); }
+.btn-play svg { width: 20px; height: 20px; fill: currentColor; }
+
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: rgba(109, 109, 110, 0.7);
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 11px 22px;
+  font-size: 15.5px;
+  font-weight: 700;
+  min-height: 44px;
+  backdrop-filter: blur(6px);
+  transition: background 0.16s ease;
+}
+.btn-glass:hover { background: rgba(109, 109, 110, 0.45); }
+.btn-glass svg { width: 20px; height: 20px; }
+
+.btn-icon-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(42, 42, 42, 0.65);
+  color: #fff;
+  font-size: 20px;
+  transition: border-color 0.16s, background 0.16s;
+}
+.btn-icon-circle:hover { border-color: #fff; background: rgba(255, 255, 255, 0.16); }
+.btn-icon-circle.saved { border-color: var(--match); color: var(--match); }
+
+.bb-art-wrap {
+  position: relative;
+  justify-self: end;
+}
+.bb-art {
+  width: 255px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  display: block;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+.bb-art:hover { transform: scale(1.03); }
+
+.bb-dots {
+  position: absolute;
+  right: 4%;
+  bottom: 34px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+.bb-dots button {
+  width: 24px;
+  height: 4px;
+  border: none;
+  padding: 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background 0.2s, width 0.2s;
+}
+.bb-dots button.active {
+  background: var(--red);
+  width: 36px;
+}
+
+@media (max-width: 860px) {
+  .billboard {
+    min-height: auto;
+    padding: 26px 4% 44px;
+  }
+  .bb-inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 18px;
+  }
+  .bb-art-wrap {
+    order: -1;
+    justify-self: center;
+  }
+  .bb-art { width: 168px; }
+  .bb-tag, .bb-meta, .bb-genres, .bb-actions { justify-content: center; }
+  .bb-title { margin-left: auto; margin-right: auto; font-size: 26px; }
+  .bb-desc { font-size: 14px; -webkit-line-clamp: 3; margin-left: auto; margin-right: auto; }
+  .btn-play, .btn-glass { padding: 10px 18px; font-size: 14px; }
+  .bb-dots {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 14px;
+  }
+}
+
+/* ================= NETFLIX RAILS ================= */
+.rails-stage {
+  position: relative;
+  z-index: 4;
+  margin-top: -34px;
+  padding-bottom: 40px;
+}
+@media (max-width: 860px) {
+  .rails-stage { margin-top: 0; padding-top: 8px; }
+}
+
+
 </style>
 </head>
 <body>
@@ -2403,28 +2672,30 @@ function renderBillboard() {
 
   $("#bb-inner").innerHTML =
     '<div>' +
-       '<div class="bb-tag">SEDANG TREN SEKARANG</div>' +
+      '<div class="bb-tag"><span class="n-mark">S</span> ' + (a.status === "Ongoing" ? "SEDANG TAYANG MINGGUAN" : "ANIME UNGGULAN SUKAINDO") + '</div>' +
       '<h1 class="bb-title">' + esc(a.title) + '</h1>' +
       (a.alt ? '<p class="bb-alt">' + esc(a.alt) + '</p>' : '') +
       '<div class="bb-meta">' +
-        '' +
-        '<span class="bb-rating">★ ' + a.rating.toFixed(1) + '</span><span class="bb-dot">·</span>' +
-        '<span>' + a.year + '</span><span class="bb-dot">·</span>' +
-        '<span>' + esc(a.genre.slice(0, 1).join('')) + '</span><span class="bb-dot">·</span>' +
+        '<span class="match-score">' + matchPct(a.rating) + '% Cocok</span>' +
+        '<span>★ ' + a.rating.toFixed(2).replace(/\.00$/, ".0") + '</span>' +
+        '<span>' + a.year + '</span>' +
+        '<span class="status-pill ' + a.status.toLowerCase() + '">' + a.status + '</span>' +
         '<span>' + a.episodes.length + ' Episode</span>' +
-        '' +
+        '<span class="hd-pill">HD</span>' +
       '</div>' +
       '<p class="bb-desc">' + esc(a.synopsis || "Tonton anime pilihan dengan subtitle Indonesia kualitas jernih.") + '</p>' +
       '<div class="bb-genres">' + a.genre.map((g) => '<span>' + esc(g) + '</span>').join("") + (a.studio ? '<span>Studio: ' + esc(a.studio) + '</span>' : '') + '</div>' +
       '<div class="bb-actions">' +
         (a.episodes.length
-          ? '<button type="button" class="btn-play" data-watch="' + esc(a.slug) + '/' + startEp + '"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>' + (hist ? 'Lanjut Ep ' + startEp : 'Putar') + '</span></button>'
+          ? '<button type="button" class="btn-play" data-watch="' + esc(a.slug) + '/' + startEp + '"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>' + (hist ? 'Lanjut Ep ' + startEp : 'Putar Sekarang') + '</span></button>'
           : '') +
-        '<button type="button" class="btn-glass" data-open="' + esc(a.slug) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Detail</span></button>' +
+        '<button type="button" class="btn-glass" data-open="' + esc(a.slug) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Selengkapnya</span></button>' +
         '<button type="button" class="btn-icon-circle' + (saved ? ' saved' : '') + '" data-toggle-list="' + esc(a.slug) + '" title="' + (saved ? 'Hapus dari Daftar Saya' : 'Tambah ke Daftar Saya') + '" aria-label="Daftar Saya">' + (saved ? '✓' : '+') + '</button>' +
       '</div>' +
     '</div>' +
-    '<div class="bb-art-wrap"><img class="bb-art" src="' + esc(a.billboard || a.poster) + '" alt="' + esc(a.title) + '" data-open="' + esc(a.slug) + '" /></div>';
+    '<div class="bb-art-wrap">' +
+      ((a.billboard || a.poster) ? '<img class="bb-art" src="' + esc(a.billboard || a.poster) + '" alt="Sampul Billboard ' + esc(a.title) + '" data-open="' + esc(a.slug) + '" />' : '') +
+    '</div>';
 
   $("#bb-dots").innerHTML = heroItems.map((it, idx) =>
     '<button type="button" data-hero-idx="' + idx + '" class="' + (idx === heroIdx ? 'active' : '') + '" aria-label="Slide ' + (idx + 1) + ': ' + esc(it.title) + '"></button>'
