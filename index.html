@@ -3503,9 +3503,9 @@ function mountNetflixVideoPlayer(stage, opts) {
   function wakeControls() {
     root.classList.remove("idle");
     if (nfpIdleTimer) clearTimeout(nfpIdleTimer);
-    if (!v.paused && !dragging) {
+    if (!dragging) {
       nfpIdleTimer = setTimeout(() => {
-        if (!v.paused && !dragging) root.classList.add("idle");
+        if (!dragging) root.classList.add("idle");
       }, 1800);
     }
   }
@@ -3515,8 +3515,7 @@ function mountNetflixVideoPlayer(stage, opts) {
     cplay.innerHTML = ic;
     bplay.innerHTML = ic;
     if (v.paused) {
-      if (nfpIdleTimer) clearTimeout(nfpIdleTimer);
-      root.classList.remove("idle");
+      wakeControls();
     } else {
       wakeControls();
     }
@@ -3679,7 +3678,7 @@ function mountNetflixVideoPlayer(stage, opts) {
     if (ev.pointerType === "mouse" || !ev.pointerType) wakeControls();
   });
   root.addEventListener("pointerleave", (ev) => {
-    if ((ev.pointerType === "mouse" || !ev.pointerType) && !v.paused && !dragging) root.classList.add("idle");
+    if ((ev.pointerType === "mouse" || !ev.pointerType) && !dragging) root.classList.add("idle");
   });
   root.addEventListener("pointerup", (ev) => {
     if (locked || holdFired) { holdFired=false; return; }
