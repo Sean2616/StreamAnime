@@ -3458,6 +3458,7 @@ function mountNetflixVideoPlayer(stage, opts) {
   }
   function setLoading(on){
     spin.hidden=!on;
+    if(on){const b=root.querySelector("#nfp-cplay");if(b){const r=root.getBoundingClientRect(),br=b.getBoundingClientRect();const cx=br.left-r.left+br.width/2,cy=br.top-r.top+br.height/2;spin.style.left=cx+"px";spin.style.top=cy+"px";loadPct.style.left=cx+"px";loadPct.style.top=cy+"px";}}
     loadPct.style.display=on?"block":"none";
     if(!on){
       if(loadTick){cancelAnimationFrame(loadTick);loadTick=null;}
