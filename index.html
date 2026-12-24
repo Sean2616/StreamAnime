@@ -1490,6 +1490,7 @@ img { max-width: 100%; }
   pointer-events: none;
 }
 @keyframes nfp-spin { to { transform: rotate(360deg); } }
+.nfp-loadpct{position:absolute;top:calc(50% + 34px);left:50%;transform:translateX(-50%);z-index:2;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.9);pointer-events:none}
 
 .nfp-seek-toast {
   position: absolute;
@@ -3405,6 +3406,7 @@ function mountNetflixVideoPlayer(stage, opts) {
     '<div class="nf-player" id="nf-player">' +
       '<video id="vid"' + corsAttr + ' playsinline preload="metadata"></video>' +
       '<div class="nfp-spinner" id="nfp-spin"></div>' +
+      '<div class="nfp-loadpct" id="nfp-loadpct"></div>' +
       '<div class="nfp-seek-toast left" id="nfp-toast-l">↺ 10 dtk</div>' +
       '<div class="nfp-seek-toast right" id="nfp-toast-r">10 dtk ↻</div>' +
       '<button type="button" class="nfp-lock-btn" id="nfp-unlock" aria-label="Buka kunci layar"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg></button>' +
@@ -3443,6 +3445,15 @@ function mountNetflixVideoPlayer(stage, opts) {
   root.addEventListener("contextmenu",(e)=>e.preventDefault());
   const v = $("#vid");
   const spin = $("#nfp-spin");
+  const loadPct = $("#nfp-loadpct");
+  function setLoading(on){
+    spin.hidden=!on;
+    if(!on){loadPct.textContent="";return;}
+    const dur=Number.isFinite(v.duration)&&v.duration>0?v.duration:0;
+    let pct=0;
+    if(dur&&v.buffered&&v.buffered.length){pct=Math.min(100,Math.round(v.buffered.end(v.buffered.length-1)/dur*100));}
+    loadPct.textContent=pct>0?("Memuat "+pct+"%"):"Memuat\u2026";
+  }
   const cplay = $("#nfp-cplay");
   const bplay = $("#nfp-play");
   const bmute = $("#nfp-mute");
@@ -3539,14 +3550,14 @@ function mountNetflixVideoPlayer(stage, opts) {
   }
 
   v.addEventListener("loadedmetadata", () => {
-    spin.hidden = true;
+    setLoading(false);
     const h = getHistory().find((x) => x && currentWatch && x.slug === currentWatch.slug && x.ep === currentWatch.ep);
     if (h && h.pos > 5 && (!h.dur || h.pos < h.dur - 10)) { try { v.currentTime = h.pos; } catch (e) {} }
     updateTimeline();
   });
-  v.addEventListener("canplay", () => { spin.hidden = true; });
-  v.addEventListener("playing", () => { spin.hidden = true; syncPlayIcons(); });
-  v.addEventListener("waiting", () => { spin.hidden = false; });
+  v.addEventListener("canplay", () => { setLoading(false); });
+  v.addEventListener("playing", () => { setLoading(false); syncPlayIcons(); });
+  v.addEventListener("waiting", () => { setLoading(true); });
   v.addEventListener("play", syncPlayIcons);
   v.addEventListener("pause", syncPlayIcons);
   let lastSceneSave = 0;
@@ -3560,7 +3571,7 @@ function mountNetflixVideoPlayer(stage, opts) {
   });
   v.addEventListener("pause", () => updateHistoryProgress(v.currentTime, v.duration, captureSceneFrame(v)));
   v.addEventListener("ended", () => updateHistoryProgress(v.currentTime, v.duration, captureSceneFrame(v)));
-  v.addEventListener("progress", updateTimeline);
+  v.addEventListener("progress", () => { updateTimeline(); if(!spin.hidden) setLoading(true); });
   v.addEventListener("volumechange", () => {
     bmute.innerHTML = (v.muted || v.volume === 0) ? ICON_MUTE : ICON_VOL;
   });
