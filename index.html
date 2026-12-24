@@ -1490,7 +1490,8 @@ img { max-width: 100%; }
   pointer-events: none;
 }
 @keyframes nfp-spin { to { transform: rotate(360deg); } }
-.nfp-loadpct{position:absolute;top:calc(50% + 34px);left:50%;transform:translateX(-50%);z-index:2;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.9);pointer-events:none}
+.nfp-loadpct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.9);pointer-events:none}
+.nfp-spinner{border-color:rgba(255,255,255,.18);border-top-color:transparent;background:conic-gradient(var(--red) calc(var(--pct,0)*1%),rgba(255,255,255,.15) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:none}
 
 .nfp-seek-toast {
   position: absolute;
@@ -3452,7 +3453,8 @@ function mountNetflixVideoPlayer(stage, opts) {
     const dur=Number.isFinite(v.duration)&&v.duration>0?v.duration:0;
     let pct=0;
     if(dur&&v.buffered&&v.buffered.length){pct=Math.min(100,Math.round(v.buffered.end(v.buffered.length-1)/dur*100));}
-    loadPct.textContent=pct>0?("Memuat "+pct+"%"):"Memuat\u2026";
+    spin.style.setProperty("--pct",pct);
+    loadPct.textContent=pct+"%";
   }
   const cplay = $("#nfp-cplay");
   const bplay = $("#nfp-play");
