@@ -3580,7 +3580,9 @@ function mountNetflixVideoPlayer(stage, opts) {
   });
   v.addEventListener("canplay", () => { setLoading(false); });
   v.addEventListener("playing", () => { setLoading(false); syncPlayIcons(); });
-  v.addEventListener("waiting", () => { setLoading(true); });
+  let waitTimer=null;
+  v.addEventListener("waiting", () => { clearTimeout(waitTimer); waitTimer=setTimeout(()=>{ if(v.readyState<3) setLoading(true); },600); });
+  v.addEventListener("playing", () => clearTimeout(waitTimer));
   v.addEventListener("play", syncPlayIcons);
   v.addEventListener("pause", syncPlayIcons);
   let lastSceneSave = 0;
