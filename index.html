@@ -1413,6 +1413,11 @@ img { max-width: 100%; }
   pointer-events: none;
 }
 .nf-player.idle { cursor: none; }
+.nfp-lock-btn{position:absolute;top:12px;right:12px;z-index:6;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(18,18,18,.72);color:#fff;display:none;align-items:center;justify-content:center;padding:0}
+.nfp-lock-btn svg{width:20px;height:20px;fill:currentColor}
+.nf-player.locked .nfp-ui{opacity:0;pointer-events:none}
+.nf-player.locked .nfp-lock-btn{display:inline-flex;opacity:0;transition:opacity .2s}
+.nf-player.locked.show-unlock .nfp-lock-btn{opacity:1}
 
 .nfp-top {
   padding: 10px 14px;
@@ -3399,6 +3404,7 @@ function mountNetflixVideoPlayer(stage, opts) {
       '<div class="nfp-spinner" id="nfp-spin"></div>' +
       '<div class="nfp-seek-toast left" id="nfp-toast-l">↺ 10 dtk</div>' +
       '<div class="nfp-seek-toast right" id="nfp-toast-r">10 dtk ↻</div>' +
+      '<button type="button" class="nfp-lock-btn" id="nfp-unlock" aria-label="Buka kunci layar"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg></button>' +
       '<div class="nfp-ui" id="nfp-ui">' +
         '<div class="nfp-top">' + esc(titleText) + '</div>' +
         '<div class="nfp-center">' +
@@ -3422,6 +3428,7 @@ function mountNetflixVideoPlayer(stage, opts) {
             '</div>' +
             '<div class="nfp-right">' +
               '<button type="button" class="nfp-speed" id="nfp-speed" title="Kecepatan putar">1x</button>' +
+              '<button type="button" class="nfp-ibtn" id="nfp-lock" aria-label="Kunci layar" title="Mode kunci"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg></button>' +
               '<button type="button" class="nfp-ibtn" id="nfp-fs" aria-label="Layar penuh">' + ICON_FS + '</button>' +
             '</div>' +
           '</div>' +
@@ -3572,6 +3579,25 @@ function mountNetflixVideoPlayer(stage, opts) {
     wakeControls();
   });
   fsBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleFullscreen(); });
+  let locked=false, unlockTimer=null;
+  function setLocked(on){locked=on;root.classList.toggle("locked",on);root.classList.remove("show-unlock");if(on){root.classList.add("show-unlock");clearTimeout(unlockTimer);unlockTimer=setTimeout(()=>root.classList.remove("show-unlock"),2200);}else wakeControls();}
+  $("#nfp-lock").addEventListener("click",(e)=>{e.stopPropagation();setLocked(true);});
+  $("#nfp-unlock").addEventListener("click",(e)=>{e.stopPropagation();setLocked(false);});
+  root.addEventListener("pointerdown",(e)=>{if(locked&&!e.target.closest("#nfp-unlock")){root.classList.add("show-unlock");clearTimeout(unlockTimer);unlockTimer=setTimeout(()=>root.classList.remove("show-unlock"),2200);}},true);
+  /* Hold right = 2x forward, hold left = rewind */
+  let holdTimer=null,holdInt=null,holding=0,holdFired=false;
+  function endHold(){clearTimeout(holdTimer);clearInterval(holdInt);if(holding){v.playbackRate=speeds[speedIdx];toastL.classList.remove("show");toastR.classList.remove("show");}holding=0;}
+  root.addEventListener("pointerdown",(e)=>{
+    if(locked||e.pointerType!=="touch"||e.target.closest("button,.nfp-progress-wrap"))return;
+    const rect=root.getBoundingClientRect();const relX=(e.clientX-rect.left)/Math.max(1,rect.width);
+    const side=relX<0.35?-1:relX>0.65?1:0;if(!side)return;
+    holdFired=false;
+    holdTimer=setTimeout(()=>{holding=side;holdFired=true;
+      if(side>0){v.playbackRate=2;toastR.textContent="2x \u00bb";toastR.classList.add("show");}
+      else{toastL.textContent="\u00ab Mundur";toastL.classList.add("show");holdInt=setInterval(()=>{if(Number.isFinite(v.duration))v.currentTime=Math.max(0,v.currentTime-2);},200);}
+    },350);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(t=>root.addEventListener(t,endHold));
 
   function seekFromPointer(ev) {
     const rect = prog.getBoundingClientRect();
@@ -3607,6 +3633,7 @@ function mountNetflixVideoPlayer(stage, opts) {
     if (ev.pointerType === "mouse" || !ev.pointerType) wakeControls();
   });
   root.addEventListener("pointerup", (ev) => {
+    if (locked || holdFired) { holdFired=false; return; }
     if (ev.target.closest("button, .nfp-progress-wrap")) return;
     if (ev.pointerType === "touch") {
       const now = Date.now();
