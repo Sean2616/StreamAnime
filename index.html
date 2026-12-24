@@ -1490,9 +1490,9 @@ img { max-width: 100%; }
   pointer-events: none;
 }
 @keyframes nfp-spin { to { transform: rotate(360deg); } }
-.nfp-loadpct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;color:#fff;font-size:14px;background:rgba(0,0,0,.45);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.9);pointer-events:none}
-@property --pct{syntax:"<number>";inherits:false;initial-value:0}
-.nfp-spinner{width:64px;height:64px;margin:-32px 0 0 -32px;border:none;border-radius:50%;background:conic-gradient(from -90deg,var(--red) calc(var(--pct,0)*1%),rgba(255,255,255,.22) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));animation:none;transition:--pct .35s linear;filter:drop-shadow(0 2px 8px rgba(0,0,0,.7))}
+.nfp-loadpct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;color:#fff;font-size:15px;font-weight:800;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.nfp-spinner{width:64px;height:64px;margin:-32px 0 0 -32px;border:none;background:none;animation:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.7))}
+.nfp-spinner svg{width:64px;height:64px;transform:rotate(-90deg)}
 
 .nfp-seek-toast {
   position: absolute;
@@ -3407,7 +3407,7 @@ function mountNetflixVideoPlayer(stage, opts) {
   stage.innerHTML =
     '<div class="nf-player" id="nf-player">' +
       '<video id="vid"' + corsAttr + ' playsinline preload="metadata"></video>' +
-      '<div class="nfp-spinner" id="nfp-spin"></div>' +
+      '<div class="nfp-spinner" id="nfp-spin"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#3c3c3e" stroke-width="5"/><circle id="nfp-arc" cx="32" cy="32" r="27" fill="none" stroke="#e50914" stroke-width="5" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6"/></svg></div>' +
       '<div class="nfp-loadpct" id="nfp-loadpct"></div>' +
       '<div class="nfp-seek-toast left" id="nfp-toast-l">↺ 10 dtk</div>' +
       '<div class="nfp-seek-toast right" id="nfp-toast-r">10 dtk ↻</div>' +
@@ -3448,19 +3448,34 @@ function mountNetflixVideoPlayer(stage, opts) {
   const v = $("#vid");
   const spin = $("#nfp-spin");
   const loadPct = $("#nfp-loadpct");
-  let shownPct=0;
+  let shownPct=0, loadTarget=0, loadReady=false, loadTick=null;
+  function paintLoad(){
+    const arc=$("#nfp-arc");
+    if(arc) arc.style.strokeDashoffset=String(169.6*(1-shownPct/100));
+    loadPct.textContent=Math.round(shownPct)+"%";
+  }
   function setLoading(on){
     spin.hidden=!on;
-    loadPct.style.display=on?"flex":"none";
-    if(!on){loadPct.textContent="";shownPct=0;return;}
+    loadPct.style.display=on?"block":"none";
+    if(!on){
+      if(loadTick){clearInterval(loadTick);loadTick=null;}
+      shownPct=0;loadTarget=0;loadReady=false;loadPct.textContent="";return;
+    }
     const dur=Number.isFinite(v.duration)&&v.duration>0?v.duration:0;
-    let pct=0;
-    if(dur&&v.buffered&&v.buffered.length){pct=Math.min(100,Math.round(v.buffered.end(v.buffered.length-1)/dur*100));}
-    shownPct += (pct-shownPct)*0.35;
-    if(Math.abs(pct-shownPct)<0.6) shownPct=pct;
-    spin.style.setProperty("--pct",shownPct);
-    spin.style.animation=pct>0?"none":"nfp-spin .75s linear infinite";
-    loadPct.textContent=Math.round(shownPct)+"%";
+    let bufPct=0;
+    if(dur&&v.buffered&&v.buffered.length){bufPct=Math.min(100,v.buffered.end(v.buffered.length-1)/dur*100);}
+    if(!v.paused&&v.readyState>=3){loadReady=true;loadTarget=100;}
+    else loadTarget=Math.max(loadTarget,Math.min(95,5+90*Math.min(1,bufPct/5)));
+    if(!loadTick){
+      loadTick=setInterval(()=>{
+        if(spin.hidden){clearInterval(loadTick);loadTick=null;return;}
+        if(shownPct<loadTarget){
+          const step=Math.min(Math.max(loadReady?1.5:0.35,(loadTarget-shownPct)*(loadReady?0.18:0.09)),loadReady?6:2);
+          shownPct=Math.min(loadTarget,shownPct+step);paintLoad();
+        }
+      },50);
+    }
+    paintLoad();
   }
   const cplay = $("#nfp-cplay");
   const bplay = $("#nfp-play");
