@@ -3506,7 +3506,7 @@ function mountNetflixVideoPlayer(stage, opts) {
     if (!v.paused && !dragging) {
       nfpIdleTimer = setTimeout(() => {
         if (!v.paused && !dragging) root.classList.add("idle");
-      }, 2700);
+      }, 1800);
     }
   }
 
@@ -3677,6 +3677,9 @@ function mountNetflixVideoPlayer(stage, opts) {
   let lastTapSide = 0;
   root.addEventListener(window.PointerEvent ? "pointermove" : "mousemove", (ev) => {
     if (ev.pointerType === "mouse" || !ev.pointerType) wakeControls();
+  });
+  root.addEventListener("pointerleave", (ev) => {
+    if ((ev.pointerType === "mouse" || !ev.pointerType) && !v.paused && !dragging) root.classList.add("idle");
   });
   root.addEventListener("pointerup", (ev) => {
     if (locked || holdFired) { holdFired=false; return; }
