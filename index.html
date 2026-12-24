@@ -3454,6 +3454,7 @@ function mountNetflixVideoPlayer(stage, opts) {
     let pct=0;
     if(dur&&v.buffered&&v.buffered.length){pct=Math.min(100,Math.round(v.buffered.end(v.buffered.length-1)/dur*100));}
     spin.style.setProperty("--pct",pct);
+    spin.style.animation=pct>0?"none":"nfp-spin .75s linear infinite";
     loadPct.textContent=pct+"%";
   }
   const cplay = $("#nfp-cplay");
@@ -3574,6 +3575,7 @@ function mountNetflixVideoPlayer(stage, opts) {
   v.addEventListener("pause", () => updateHistoryProgress(v.currentTime, v.duration, captureSceneFrame(v)));
   v.addEventListener("ended", () => updateHistoryProgress(v.currentTime, v.duration, captureSceneFrame(v)));
   v.addEventListener("progress", () => { updateTimeline(); if(!spin.hidden) setLoading(true); });
+  setInterval(()=>{ if(!spin.hidden) setLoading(true); },300);
   v.addEventListener("volumechange", () => {
     bmute.innerHTML = (v.muted || v.volume === 0) ? ICON_MUTE : ICON_VOL;
   });
@@ -3899,6 +3901,12 @@ function loadSource(url, forceVideo, opts) {
     return;
   }
   const v = mountNetflixVideoPlayer(stage, opts || {});
+  if (/drive-stream/.test(clean) && opts && opts.fallbackMega) {
+    let fell=false;
+    const tryMega=()=>{ if(fell) return; fell=true; if(opts.onFallbackMega) opts.onFallbackMega(); loadSource(opts.fallbackMega,false,opts); };
+    v.addEventListener("error", tryMega);
+    setTimeout(()=>{ if(v.readyState<2 && !v.currentTime) tryMega(); },12000);
+  }
   v.addEventListener("error", () => {
     if (!v.error) return;
     let handled = false;

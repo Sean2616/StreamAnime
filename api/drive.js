@@ -23,6 +23,11 @@ module.exports = async (req, res) => {
     }
     const range = dl.headers.get("content-range") || "";
     const total = range.includes("/") ? parseInt(range.split("/")[1], 10) : 0;
+    const ctype = dl.headers.get("content-type") || "";
+    if (!total || /text\/html/i.test(ctype)) {
+      res.status(502).json({ error: "drive quota or unavailable", size: 0 });
+      return;
+    }
     if (!(Number.isFinite(start) && Number.isFinite(end))) {
       res.setHeader("Cache-Control", "no-store");
       res.status(200).json({ size: total });
