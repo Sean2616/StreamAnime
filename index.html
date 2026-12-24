@@ -3365,17 +3365,17 @@ function epSources(ep) {
       out.push(Object.assign({ key, label, url: u, play: play || u }, opts || {}));
     }
   };
-  push("mega", "MEGA", ep.srcMega);
-  const mainUrl = (ep.src || "").trim();
-  push("main", serverLabel(mainUrl), mainUrl);
   const did = driveId((ep && ep.srcDrive) || "");
   if (did) {
     const pv = "https://drive.google.com/file/d/" + did + "/preview";
     if (!seen[pv]) {
       seen[pv] = 1;
-      out.push({ key: "drive", label: "Google Drive", url: pv, play: pv });
+      out.push({ key: "drive", label: "Google Drive", url: pv, play: pv, fallbackMega: (ep.srcMega || "").trim() });
     }
   }
+  push("mega", "MEGA", ep.srcMega);
+  const mainUrl = (ep.src || "").trim();
+  push("main", serverLabel(mainUrl), mainUrl);
   (ep.servers || []).forEach((srv, i) => {
     const u = (srv.url || "").trim();
     if (!u) return;
@@ -3712,7 +3712,12 @@ function loadSource(url, forceVideo, opts) {
       }
       loadSource(streamUrl, true, opts);
     }).catch(() => {
-      // Drive quota/limit: fall back to Drive preview embed
+      // Drive quota/limit: auto fall back to MEGA, else Drive preview embed
+      if (opts && opts.fallbackMega) {
+        if (opts.onFallbackMega) opts.onFallbackMega();
+        loadSource(opts.fallbackMega, false, opts);
+        return;
+      }
       const stage = $("#stage");
       if (stage) stage.innerHTML = '<iframe id="embed-frame" src="https://drive.google.com/file/d/' + driveMatch[1] + '/preview" allowfullscreen allow="autoplay; fullscreen" title="Video player"></iframe>';
     });
@@ -3978,7 +3983,12 @@ function renderWatch(slug, n) {
       : null;
     loadSource(sObj.play || sObj.url, !!sObj.forceVideo, {
       title: epFullTitle,
-      corsAnon: !!sObj.corsAnon
+      corsAnon: !!sObj.corsAnon,
+      fallbackMega: sObj.fallbackMega || "",
+      onFallbackMega: () => {
+        const mi = sources.findIndex((x) => x.key === "mega");
+        if (mi >= 0 && srvRow) srvRow.querySelectorAll("[data-srv]").forEach((x, xi) => x.classList.toggle("active", xi === mi));
+      }
     });
   }
 
