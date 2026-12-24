@@ -3465,7 +3465,7 @@ function mountNetflixVideoPlayer(stage, opts) {
     let bufPct=0;
     if(dur&&v.buffered&&v.buffered.length){bufPct=Math.min(100,v.buffered.end(v.buffered.length-1)/dur*100);}
     if(!v.paused&&v.readyState>=3){loadReady=true;loadTarget=100;}
-    else loadTarget=Math.max(loadTarget,Math.min(95,5+90*Math.min(1,bufPct/5)));
+    else loadTarget=Math.max(loadTarget,Math.min(100,5+95*Math.min(1,bufPct/5)));
     if(!loadTick){
       loadTick=setInterval(()=>{
         if(spin.hidden){clearInterval(loadTick);loadTick=null;return;}
