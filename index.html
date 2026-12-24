@@ -3658,6 +3658,7 @@ function mountNetflixVideoPlayer(stage, opts) {
     }
   });
   root.addEventListener("dblclick", (ev) => {
+    if (locked) return;
     if (ev.target.closest("button, .nfp-progress-wrap")) return;
     toggleFullscreen();
   });
