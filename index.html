@@ -3453,7 +3453,7 @@ function mountNetflixVideoPlayer(stage, opts) {
   let shownPct=0, loadTarget=0, loadReady=false, loadTick=null;
   function paintLoad(){
     const arc=$("#nfp-arc");
-    if(arc) arc.style.strokeDashoffset=String(169.6*(1-shownPct/100));
+    if(arc){const off=169.6*(1-shownPct/100);arc.setAttribute("stroke-dashoffset",String(off));arc.style.strokeDashoffset=String(off);}
     loadPct.textContent=Math.round(shownPct)+"%";
   }
   function setLoading(on){
