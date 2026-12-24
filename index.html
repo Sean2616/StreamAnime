@@ -3582,7 +3582,7 @@ function mountNetflixVideoPlayer(stage, opts) {
     if (h && h.pos > 5 && (!h.dur || h.pos < h.dur - 10)) { try { v.currentTime = h.pos; } catch (e) {} }
     updateTimeline();
   });
-  v.addEventListener("canplay", () => { setLoading(false); });
+  v.addEventListener("canplay", () => { if(!spin.hidden) setLoading(true); });
   v.addEventListener("playing", () => { setLoading(false); syncPlayIcons(); });
   let waitTimer=null;
   v.addEventListener("waiting", () => { clearTimeout(waitTimer); waitTimer=setTimeout(()=>{ if(v.readyState<3) setLoading(true); },600); });
