@@ -3,12 +3,12 @@
   "redirects": [
     {
       "source": "/apk",
-      "destination": "https://drive.google.com/uc?id=10cvGEKEhc20r9Hv3LkrG-bA4gK9Bhc3w&export=download",
+      "destination": "https://drive.google.com/uc?id=10cvGEKEhc20r9Hv3LkrG-bA4gK9Bhc3w&export=download&confirm=t",
       "permanent": false
     },
     {
       "source": "/apk/",
-      "destination": "https://drive.google.com/uc?id=10cvGEKEhc20r9Hv3LkrG-bA4gK9Bhc3w&export=download",
+      "destination": "https://drive.google.com/uc?id=10cvGEKEhc20r9Hv3LkrG-bA4gK9Bhc3w&export=download&confirm=t",
       "permanent": false
     }
   ]
