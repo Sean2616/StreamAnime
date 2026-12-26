@@ -1,6 +1,6 @@
 {
-  "latestBuild": 100,
-  "versionName": "1.0",
+  "latestBuild": 101,
+  "versionName": "1.1",
   "apkUrl": "https://sukaindo.me/apk",
-  "notes": "SukaIndo versi 1.0 dengan notifikasi update otomatis."
+  "notes": "Mini player mulus di dalam SukaIndo: tekan panah kiri atas untuk mengecilkan video tanpa buffering ulang."
 }
